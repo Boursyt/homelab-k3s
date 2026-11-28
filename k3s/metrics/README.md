@@ -17,8 +17,8 @@ Collection of every metric into VictoriaMetrics and every pod log into VictoriaL
 | `secret-vmagent-scrape-token.yaml` | token used to scrape the Kubernetes components |
 | `daemonset-smartctl-exporter.yaml`, `vmpodscrape-smartctl-exporter.yaml` | SMART health of the OptiPlex disks (privileged, amd64 nodes only: SD cards have no SMART) |
 | `vmstaticscrape-smartctl-nas.yaml` | SMART exporter of the NAS (`:9633`) |
-| `vmrule-homelab.yaml` | alert rules (backups, nodes, Flux, crash loops, OOM, disks, hardware/SMART) with a `topic` label for the future Discord bot |
-| `vmalert-vmalert.yaml` | evaluates the recording rules the Kubernetes dashboards need; its alerts are discarded (alerting = Gatus → ntfy) |
+| `vmrule-homelab.yaml` | alert rules (backups, nodes, Flux, crash loops, OOM, disks, hardware/SMART) with a `topic` label used by the Discord bot to pick the channel |
+| `vmalert-vmalert.yaml` | evaluates the recording rules the Kubernetes dashboards need; its alerts go to the Discord bot (`alerting-bots`, bearer token Secret `alerting-bots-webhook`) |
 | `vmrule-apps.yaml` | alert rules for apps (Gatus, Traefik errors and latency), resources and databases, each with a Grafana `dashboard` link carrying the selector |
 | `vmstaticscrape-*.yaml` | targets outside Kubernetes: node-exporters, NAS Postgres, PgBouncer, cAdvisor, doco-cd (NAS, `:9120`), Home Assistant |
 | `cronjob-speedtest.yaml` | internet speed from a node every 6 h |
