@@ -21,6 +21,7 @@ spec:
           labels: { topic: infra, severity: critical }
           annotations:
             summary: "Node {{ $labels.node }} is not Ready"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"
         - alert: FluxNotReady
           expr: gotk_resource_info{ready!="True"} == 1
           for: 15m
@@ -46,6 +47,7 @@ spec:
           labels: { topic: storage, severity: warning }
           annotations:
             summary: "{{ $labels.instance }} {{ $labels.mountpoint }} has less than 10% free"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"
     - name: hardware
       rules:
         - alert: SmartFailing
@@ -54,27 +56,32 @@ spec:
           labels: { topic: infra, severity: critical }
           annotations:
             summary: "SMART reports a failing disk {{ $labels.device }} on {{ $labels.instance }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/f8f249a0-be78-41b1-97fe-8d0a92a71b93/smartctl"
         - alert: DriveSectorErrors
           expr: max_over_time(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect",attribute_value_type="raw"}[7d]) - min_over_time(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect",attribute_value_type="raw"}[7d]) > 0
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "New bad sectors on {{ $labels.device }} on {{ $labels.instance }}: {{ $labels.attribute_name }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/f8f249a0-be78-41b1-97fe-8d0a92a71b93/smartctl"
         - alert: NvmeCriticalWarning
           expr: smartctl_device_critical_warning > 0 or max_over_time(smartctl_device_media_errors[7d]) - min_over_time(smartctl_device_media_errors[7d]) > 0 or smartctl_device_available_spare < smartctl_device_available_spare_threshold
           labels: { topic: infra, severity: critical }
           annotations:
             summary: "NVMe {{ $labels.device }} on {{ $labels.instance }} reports a critical warning, media errors or low spare"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/f8f249a0-be78-41b1-97fe-8d0a92a71b93/smartctl"
         - alert: NvmeWearHigh
           expr: smartctl_device_percentage_used > 80
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "NVMe {{ $labels.device }} on {{ $labels.instance }} is {{ $value }}% worn"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/f8f249a0-be78-41b1-97fe-8d0a92a71b93/smartctl"
         - alert: DriveTooHot
           expr: smartctl_device_temperature{temperature_type="current"} > 65
           for: 15m
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "Drive {{ $labels.device }} on {{ $labels.instance }} is at {{ $value }} C"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/f8f249a0-be78-41b1-97fe-8d0a92a71b93/smartctl"
         - alert: SmartExporterDown
           expr: up{job=~".*smartctl.*"} == 0
           for: 10m
@@ -87,12 +94,14 @@ spec:
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "{{ $labels.instance }} CPU at {{ $value }} C"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"
         - alert: MemoryAlmostFull
           expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.08
           for: 15m
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "{{ $labels.instance }} has less than 8% memory available"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"
         - alert: NasLinkDegraded
           expr: node_network_speed_bytes{instance="kibisis",device="eth0"} < 125000000
           for: 5m

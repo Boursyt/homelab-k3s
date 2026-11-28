@@ -41,3 +41,6 @@ env_files:
 ---
 name: smartctl-exporter
 working_dir: off-cluster/kibisis/smartctl-exporter
+---
+name: nut-exporter
+working_dir: off-cluster/kibisis/nut-exporter

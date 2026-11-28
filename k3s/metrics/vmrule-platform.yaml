@@ -1,0 +1,95 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: platform
+  namespace: monitoring
+spec:
+  groups:
+    - name: etcd
+      rules:
+        - alert: EtcdNoLeader
+          expr: etcd_server_has_leader == 0
+          for: 1m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "etcd member {{ $labels.instance }} has no leader"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+        - alert: EtcdMemberDown
+          expr: up{job="etcd"} == 0
+          for: 5m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "etcd metrics of {{ $labels.instance }} are unreachable"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+        - alert: EtcdLeaderChangesFrequent
+          expr: max_over_time(etcd_server_leader_changes_seen_total[1h]) - min_over_time(etcd_server_leader_changes_seen_total[1h]) > 3
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "etcd changed leader {{ $value }} times in the last hour"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+        - alert: EtcdFsyncSlow
+          expr: histogram_quantile(0.99, sum by (le, instance) (rate(etcd_disk_wal_fsync_duration_seconds_bucket[5m]))) > 0.5
+          for: 10m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "etcd {{ $labels.instance }}: p99 WAL fsync {{ $value | humanizeDuration }}, the disk is too slow"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+        - alert: EtcdBackendCommitSlow
+          expr: histogram_quantile(0.99, sum by (le, instance) (rate(etcd_disk_backend_commit_duration_seconds_bucket[5m]))) > 0.25
+          for: 10m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "etcd {{ $labels.instance }}: p99 backend commit {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+        - alert: EtcdDatabaseNearQuota
+          expr: etcd_mvcc_db_total_size_in_bytes / etcd_server_quota_backend_bytes > 0.8
+          for: 10m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "etcd {{ $labels.instance }} database uses {{ $value | humanizePercentage }} of its quota"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-etcd/etcd"
+    - name: certificates
+      rules:
+        - alert: CertificateExpiringSoon
+          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+          for: 1h
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/u6M5igpWk/cert-manager?var-Namespace={{ $labels.namespace }}&var-Certificate={{ $labels.name }}"
+        - alert: CertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 15m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/u6M5igpWk/cert-manager?var-Namespace={{ $labels.namespace }}&var-Certificate={{ $labels.name }}"
+    - name: ups
+      rules:
+        - alert: UpsOnBattery
+          expr: network_ups_tools_ups_status{flag="OB"} == 1
+          for: 1m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "The NAS UPS runs on battery"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-ups/ups"
+        - alert: UpsLowBattery
+          expr: network_ups_tools_ups_status{flag="LB"} == 1 or network_ups_tools_battery_charge < 30
+          for: 1m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "The NAS UPS battery is low"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-ups/ups"
+        - alert: UpsOverloaded
+          expr: network_ups_tools_ups_load > 80
+          for: 5m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "The NAS UPS load is {{ $value }}%"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-ups/ups"
+        - alert: UpsExporterDown
+          expr: up{job="nut-ups"} == 0
+          for: 5m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "The UPS exporter of the NAS is unreachable"

@@ -1,0 +1,12 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: nut-nas
+  namespace: monitoring
+spec:
+  jobName: nut-ups
+  targetEndpoints:
+    - targets: ["192.168.1.210:9199"]
+      path: /ups_metrics
+      params: { ups: ["ups0"] }
+      labels: { instance: kibisis, ups: ups0 }
