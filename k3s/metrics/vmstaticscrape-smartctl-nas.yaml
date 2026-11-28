@@ -1,0 +1,9 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: smartctl-nas
+  namespace: monitoring
+spec:
+  jobName: smartctl-exporter-nas
+  targetEndpoints:
+    - { targets: ["192.168.1.210:9633"], scrapeTimeout: 20s, labels: { instance: kibisis } }
