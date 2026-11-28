@@ -22,7 +22,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: scheduler
-          image: registry.lab.theoboursy.fr/boursyt/homelab-alerting-bots:d39b734d
+          image: registry.lab.theoboursy.fr/boursyt/homelab-alerting-bots:5e038b7b
           command: [python, -m, alerting_bots.scheduler]
           envFrom:
             - secretRef: { name: alerting-bots }
