@@ -74,6 +74,8 @@ spec:
     dashboards:
       grafana-com:
         node-exporter-full: { gnetId: 1860, revision: 45 }
+        cert-manager: { gnetId: 11001, revision: 1 }
+        smartctl: { gnetId: 20204, revision: 1, datasource: Prometheus }
 
     resources:
       requests: { cpu: 100m, memory: 768Mi }

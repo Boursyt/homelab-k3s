@@ -8,6 +8,10 @@ generatorOptions:
   annotations:
     grafana_folder: Homelab
 configMapGenerator:
+  - name: dashboard-etcd
+    files: [etcd.json]
+  - name: dashboard-ups
+    files: [ups.json]
   - name: dashboard-app-overview
     files: [app-overview.json]
   - name: dashboard-k3s-traefik

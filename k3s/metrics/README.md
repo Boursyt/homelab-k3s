@@ -20,6 +20,8 @@ Collection of every metric into VictoriaMetrics and every pod log into VictoriaL
 | `vmrule-homelab.yaml` | alert rules (backups, nodes, Flux, crash loops, OOM, disks, hardware/SMART) with a `topic` label used by the Discord bot to pick the channel |
 | `vmalert-vmalert.yaml` | evaluates the recording rules the Kubernetes dashboards need; its alerts go to the Discord bot (`alerting-bots`, bearer token Secret `alerting-bots-webhook`) |
 | `vmrule-apps.yaml` | alert rules for apps (Gatus, Traefik errors and latency), resources and databases, each with a Grafana `dashboard` link carrying the selector |
+| `vmrule-platform.yaml` | alert rules for etcd, certificates (cert-manager) and the NAS UPS |
+| `vmservicescrape-cert-manager.yaml`, `vmstaticscrape-etcd.yaml`, `vmstaticscrape-nut-nas.yaml` | cert-manager metrics, etcd metrics (`:2381`, `etcd-expose-metrics` in the server configs), UPS exporter of the NAS (`:9199`) |
 | `vmstaticscrape-*.yaml` | targets outside Kubernetes: node-exporters, NAS Postgres, PgBouncer, cAdvisor, doco-cd (NAS, `:9120`), Home Assistant |
 | `cronjob-speedtest.yaml` | internet speed from a node every 6 h |
 | `*-vmauth-public.yaml` | read-only VictoriaMetrics proxy for the public Glance: query endpoints only, reachable only from `glance-public` |

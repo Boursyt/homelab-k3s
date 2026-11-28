@@ -1,0 +1,11 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: etcd
+  namespace: monitoring
+spec:
+  jobName: etcd
+  targetEndpoints:
+    - { targets: ["192.168.1.201:2381"], labels: { instance: labrys } }
+    - { targets: ["192.168.1.202:2381"], labels: { instance: doru } }
+    - { targets: ["192.168.1.203:2381"], labels: { instance: xiphos } }

@@ -89,7 +89,7 @@ spec:
           labels: { topic: infra, severity: warning }
           annotations:
             summary: "{{ $labels.instance }} CPU is at {{ $value | humanizePercentage }}"
-            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-instance={{ $labels.instance }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"
         - alert: HostDown
           expr: gatus_results_endpoint_success{group="Hosts"} == 0
           for: 3m

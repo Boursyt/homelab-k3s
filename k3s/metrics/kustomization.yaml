@@ -25,6 +25,10 @@ resources:
   - vmpodscrape-smartctl-exporter.yaml
   - vmrule-apps.yaml
   - vmrule-homelab.yaml
+  - vmrule-platform.yaml
+  - vmservicescrape-cert-manager.yaml
+  - vmstaticscrape-etcd.yaml
+  - vmstaticscrape-nut-nas.yaml
   - vmstaticscrape-smartctl-nas.yaml
   - vmnodescrape-kubelet-cadvisor.yaml
   - vmnodescrape-kubelet-probes.yaml
