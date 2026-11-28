@@ -30,7 +30,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: alerting-bots
-          image: registry.lab.theoboursy.fr/boursyt/homelab-alerting-bots:732a9ba8
+          image: registry.lab.theoboursy.fr/boursyt/homelab-alerting-bots:d39b734d
           envFrom:
             - secretRef: { name: alerting-bots }
           env:
