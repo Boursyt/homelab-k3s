@@ -107,3 +107,10 @@ endpoints:
     conditions:
       - "[STATUS] == 401"
       - "[CERTIFICATE_EXPIRATION] > 336h"
+  - name: Alerting bot
+    group: Services
+    url: "http://alerting-bots.alerting-bots.svc.cluster.local:8080/healthz"
+    interval: 1m
+    alerts: [{ type: ntfy }]
+    conditions:
+      - "[STATUS] == 200"
