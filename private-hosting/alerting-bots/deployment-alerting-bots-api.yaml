@@ -40,7 +40,7 @@ spec:
             - name: IGNORE
               value: '[{"alertname":"Watchdog|InfoInhibitor|Alertmanager.*|Prometheus.*|KubeCPUOvercommit|KubeMemoryOvercommit|KubeQuota.*|CPUThrottlingHigh"}]'
             - name: TOPICS
-              value: '[{"match":{"alertname":"KubePersistentVolume.*|NodeFilesystem.*"},"topic":"storage"},{"match":{"alertname":"Node.*|Kubelet.*|KubeNode.*|KubeAPI.*|KubeClient.*|KubeAggregated.*|KubeVersionMismatch|TargetDown|ConfigReloader.*|KubeStateMetrics.*"},"topic":"infra"},{"match":{"alertname":"Kube(Pod|Deployment|StatefulSet|DaemonSet|Container|Job).*"},"topic":"apps"}]'
+              value: '[{"match":{"alertname":"KubePersistentVolume.*|NodeFilesystem.*"},"topic":"storage"},{"match":{"alertname":"Node.*|Kubelet.*|KubeNode.*|KubeAPI.*|KubeClient.*|KubeAggregated.*|KubeVersionMismatch|TargetDown|ConfigReloader.*|KubeStateMetrics.*"},"topic":"infra"},{"match":{"alertname":"Kube(Pod|Deployment|StatefulSet|DaemonSet|Container|Job|Hpa).*"},"topic":"apps"}]'
           ports:
             - { name: http, containerPort: 8080 }
           volumeMounts:
