@@ -22,8 +22,9 @@ resources:
   - vmagent-vmagent.yaml
   - vmalert-vmalert.yaml
   - vmpodscrape-smartctl-exporter.yaml
-  - vmstaticscrape-smartctl-nas.yaml
+  - vmrule-apps.yaml
   - vmrule-homelab.yaml
+  - vmstaticscrape-smartctl-nas.yaml
   - vmnodescrape-kubelet-cadvisor.yaml
   - vmnodescrape-kubelet-probes.yaml
   - vmnodescrape-kubelet.yaml

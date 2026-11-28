@@ -1,0 +1,122 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: apps
+  namespace: monitoring
+spec:
+  groups:
+    - name: apps
+      rules:
+        - alert: AppCheckDown
+          expr: gatus_results_endpoint_success{group!="Hosts"} == 0
+          for: 3m
+          labels: { topic: apps, severity: critical }
+          annotations:
+            summary: "Check {{ $labels.name }} ({{ $labels.group }}) is failing"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-check={{ $labels.name | urlquery }}"
+            link_status: "https://status.lab.theoboursy.fr"
+        - alert: AppSlowResponse
+          expr: gatus_results_duration_seconds{type="HTTP"} > 3
+          for: 10m
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "{{ $labels.name }} answers in {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-check={{ $labels.name | urlquery }}"
+        - alert: AppCertificateExpiring
+          expr: gatus_results_certificate_expiration_seconds < 21 * 86400
+          for: 1h
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "Certificate of {{ $labels.name }} expires in {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-check={{ $labels.name | urlquery }}"
+        - alert: HttpErrorRateHigh
+          expr: |
+            (sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m]))
+              / sum by (service) (rate(traefik_service_requests_total[5m]))) > 0.05
+            and sum by (service) (rate(traefik_service_requests_total[5m])) > 0.05
+          for: 10m
+          labels: { topic: apps, severity: critical }
+          annotations:
+            summary: "{{ $labels.service }}: {{ $value | humanizePercentage }} of requests fail with 5xx"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-service={{ $labels.service | urlquery }}"
+        - alert: HttpLatencyHigh
+          expr: |
+            histogram_quantile(0.95, sum by (le, service) (rate(traefik_service_request_duration_seconds_bucket[5m]))) > 5
+            and sum by (service) (rate(traefik_service_requests_total[5m])) > 0.05
+          for: 15m
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "{{ $labels.service }}: p95 latency {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-service={{ $labels.service | urlquery }}"
+    - name: resources
+      rules:
+        - alert: ContainerMemoryNearLimit
+          expr: |
+            max by (namespace, pod, container) (container_memory_working_set_bytes{container!="",container!="POD"})
+              / on (namespace, pod, container)
+            max by (namespace, pod, container) (kube_pod_container_resource_limits{resource="memory"}) > 0.92
+          for: 10m
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) uses {{ $value | humanizePercentage }} of its memory limit"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-namespace={{ $labels.namespace }}"
+        - alert: ContainerCpuThrottled
+          expr: |
+            sum by (namespace, pod) (rate(container_cpu_cfs_throttled_periods_total[5m]))
+              / sum by (namespace, pod) (rate(container_cpu_cfs_periods_total[5m])) > 0.5
+          for: 15m
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} is CPU throttled {{ $value | humanizePercentage }} of the time"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-namespace={{ $labels.namespace }}"
+        - alert: DeploymentDegraded
+          expr: kube_deployment_status_replicas_available < kube_deployment_spec_replicas
+          for: 15m
+          labels: { topic: apps, severity: warning }
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.deployment }} has {{ $value }} replicas available"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-namespace={{ $labels.namespace }}"
+        - alert: PvcNearlyFull
+          expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
+          for: 15m
+          labels: { topic: storage, severity: warning }
+          annotations:
+            summary: "Volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-app/app-overview?var-namespace={{ $labels.namespace }}"
+        - alert: NodeCpuSaturated
+          expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+          for: 20m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "{{ $labels.instance }} CPU is at {{ $value | humanizePercentage }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-instance={{ $labels.instance }}"
+        - alert: HostDown
+          expr: gatus_results_endpoint_success{group="Hosts"} == 0
+          for: 3m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "Host {{ $labels.name }} does not answer"
+            link_status: "https://status.lab.theoboursy.fr"
+    - name: databases
+      rules:
+        - alert: PostgresDown
+          expr: pg_up == 0
+          for: 3m
+          labels: { topic: storage, severity: critical }
+          annotations:
+            summary: "PostgreSQL {{ $labels.stack }} ({{ $labels.role }}) is down"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"
+        - alert: PostgresConnectionsHigh
+          expr: sum by (stack, role) (pg_stat_activity_count) / max by (stack, role) (pg_settings_max_connections) > 0.8
+          for: 10m
+          labels: { topic: storage, severity: warning }
+          annotations:
+            summary: "PostgreSQL {{ $labels.stack }} ({{ $labels.role }}) uses {{ $value | humanizePercentage }} of its connections"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"
+        - alert: PgbouncerClientsWaiting
+          expr: pgbouncer_pools_client_waiting_connections > 0
+          for: 10m
+          labels: { topic: storage, severity: warning }
+          annotations:
+            summary: "PgBouncer {{ $labels.stack }}: {{ $value }} clients wait for a connection"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"

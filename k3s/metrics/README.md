@@ -19,6 +19,7 @@ Collection of every metric into VictoriaMetrics and every pod log into VictoriaL
 | `vmstaticscrape-smartctl-nas.yaml` | SMART exporter of the NAS (`:9633`) |
 | `vmrule-homelab.yaml` | alert rules (backups, nodes, Flux, crash loops, OOM, disks, hardware/SMART) with a `topic` label for the future Discord bot |
 | `vmalert-vmalert.yaml` | evaluates the recording rules the Kubernetes dashboards need; its alerts are discarded (alerting = Gatus → ntfy) |
+| `vmrule-apps.yaml` | alert rules for apps (Gatus, Traefik errors and latency), resources and databases, each with a Grafana `dashboard` link carrying the selector |
 | `vmstaticscrape-*.yaml` | targets outside Kubernetes: node-exporters, NAS Postgres, PgBouncer, cAdvisor, doco-cd (NAS, `:9120`), Home Assistant |
 | `cronjob-speedtest.yaml` | internet speed from a node every 6 h |
 | `*-vmauth-public.yaml` | read-only VictoriaMetrics proxy for the public Glance: query endpoints only, reachable only from `glance-public` |
