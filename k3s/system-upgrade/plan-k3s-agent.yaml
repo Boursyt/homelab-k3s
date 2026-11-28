@@ -4,7 +4,7 @@ metadata:
   name: k3s-agent
   namespace: system-upgrade
 spec:
-  channel: https://update.k3s.io/v1-release/channels/stable
+  version: v1.37.2+k3s1
   concurrency: 1
   cordon: true
   nodeSelector:
