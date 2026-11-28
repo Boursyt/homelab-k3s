@@ -14,6 +14,7 @@ resources:
   - networkpolicy-vmauth-public.yaml
   - secret-victoriametrics-auth.sops.yaml
   - secret-victorialogs-auth.sops.yaml
+  - secret-alerting-bots-webhook.sops.yaml
   - secret-vmagent-scrape-token.yaml
   - secret-vmauth-public.sops.yaml
   - service-victoriametrics.yaml

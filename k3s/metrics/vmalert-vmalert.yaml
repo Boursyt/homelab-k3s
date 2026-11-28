@@ -31,9 +31,12 @@ spec:
     basicAuth:
       username: { name: victoriametrics-auth, key: username }
       password: { name: victoriametrics-auth, key: password }
+  notifier:
+    url: http://alerting-bots.alerting-bots.svc.cluster.local:8080
+    bearerTokenSecret: { name: alerting-bots-webhook, key: token }
   extraArgs:
     loggerFormat: json
-    notifier.blackhole: "true"
+    rule.resendDelay: 5m
   resources:
     requests: { cpu: 20m, memory: 64Mi }
     limits:   { memory: 256Mi }
