@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment-unifi.yaml
+  - ingress-unifi.yaml
+  - pv-nfs-unifi-unifi.yaml
+  - pvc-unifi.yaml
+  - secret-unifi-db.sops.yaml
+  - serverstransport-unifi-self-signed.yaml
+  - service-unifi.yaml
+  - service-unifi-devices.yaml

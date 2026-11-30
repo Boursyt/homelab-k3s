@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: unifi-devices
+  namespace: unifi
+spec:
+  type: LoadBalancer
+  selector: { app.kubernetes.io/name: unifi }
+  ports:
+    - { name: inform, port: 8080, targetPort: inform }
+    - { name: stun, port: 3478, targetPort: stun, protocol: UDP }
+    - { name: discovery, port: 10001, targetPort: discovery, protocol: UDP }
