@@ -2,7 +2,7 @@
 set -u
 LAN_IP=192.168.1.210
 GATEWAY=192.168.1.1
-PROJECTS=" postgres postgres-public postgres-gitlab garage victoriametrics victorialogs cadvisor node-exporter speedtest doco-cd "
+PROJECTS=" postgres postgres-public postgres-gitlab garage mongodb victoriametrics victorialogs cadvisor node-exporter speedtest doco-cd "
 DOCO_CD=/volume2/stacks/doco-cd/compose.yaml
 ROUNDS=${ROUNDS:-40}
 DRY_RUN=0

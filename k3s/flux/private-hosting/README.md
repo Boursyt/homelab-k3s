@@ -16,4 +16,5 @@ One Flux `Kustomization` per directory of `private-hosting/`.
 | `kustomization-nextcloud-users.yaml` | `private-hosting/nextcloud-users`, after cert-manager, traefik, nextcloud |
 | `kustomization-openwebui.yaml` | `private-hosting/openwebui`, after cert-manager, traefik, databases, nfs |
 | `kustomization-spoolman.yaml` | `private-hosting/spoolman`, after cert-manager, traefik, databases |
+| `kustomization-unifi.yaml` | `private-hosting/unifi`, after cert-manager, traefik, nfs |
 | `kustomization-zigbee.yaml` | `private-hosting/zigbee`, after cert-manager, traefik, nfs, devices |

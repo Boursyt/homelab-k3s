@@ -1,0 +1,26 @@
+services:
+  mongodb:
+    image: mongo:8.0.38-noble@sha256:52afee5c058069f3b4c1517eaf65a8326d9f58ce4ef4fd076043b8eab6905112
+    container_name: mongodb
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    # the entrypoint starts as root to own ./data, then runs mongod as uid 999
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?missing in secrets.env}
+      UNIFI_DB_PASSWORD: ${UNIFI_DB_PASSWORD:?missing in secrets.env}
+    ports:
+      - "192.168.1.210:27017:27017"
+    volumes:
+      - /volume2/stacks/mongodb/data:/data/db
+      - ./init-unifi.js:/docker-entrypoint-initdb.d/init-unifi.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    mem_limit: 1536m

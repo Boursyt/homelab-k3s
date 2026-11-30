@@ -1,4 +1,13 @@
 endpoints:
+  - name: UniFi
+    group: Apps
+    extra-labels: { desc: "network controller", section: "Infrastructure", href: "https://unifi.lab.theoboursy.fr", order: "39" }
+    url: "https://unifi.lab.theoboursy.fr/status"
+    interval: 1m
+    alerts: [{ type: ntfy }]
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
   - name: Grafana
     group: Apps
     extra-labels: { desc: "metrics dashboards", section: "Monitoring", href: "https://grafana.lab.theoboursy.fr", order: "21" }

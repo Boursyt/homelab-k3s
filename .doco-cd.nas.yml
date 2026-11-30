@@ -44,3 +44,8 @@ working_dir: off-cluster/kibisis/smartctl-exporter
 ---
 name: nut-exporter
 working_dir: off-cluster/kibisis/nut-exporter
+---
+name: mongodb
+working_dir: off-cluster/kibisis/mongodb
+env_files:
+  - secrets.env

@@ -53,6 +53,19 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "UniFi: 10.6 is the last standalone release",
+      "matchPackageNames": ["lscr.io/linuxserver/unifi-network-application"],
+      "allowedVersions": "<11"
+    },
+    {
+      "description": "MongoDB: the UniFi application supports 8.0 at most; a restart is merged by hand",
+      "matchFileNames": ["off-cluster/kibisis/mongodb/**"],
+      "matchPackageNames": ["mongo"],
+      "allowedVersions": "<8.1",
+      "additionalBranchPrefix": "manual-",
+      "dependencyDashboardApproval": true
+    },
+    {
       "matchDepNames": ["fluxcd/flux2", "fluxcd/flux2/action", "ghcr.io/fluxcd/flux-cli"],
       "groupName": "flux"
     },
