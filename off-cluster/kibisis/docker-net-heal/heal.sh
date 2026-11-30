@@ -12,8 +12,11 @@ log() { logger -t docker-net-heal "$*"; echo "$*"; }
 
 broken() {
   local c p
-  for c in $(docker ps -q); do
+  for c in $(docker ps -aq); do
     [ "$(docker inspect -f '{{len .NetworkSettings.Networks}}' "$c")" = 0 ] || continue
+    # running without network, or never started because the LAN IP was not there yet
+    [ "$(docker inspect -f '{{.State.Running}}' "$c")" = true ] ||
+      docker inspect -f '{{.State.Error}}' "$c" | grep -q "failed to set up container networking" || continue
     p=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c")
     case "$PROJECTS" in *" $p "*) docker inspect -f '{{.Name}}' "$c" | tr -d / ;; esac
   done
