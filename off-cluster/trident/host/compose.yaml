@@ -1,0 +1,14 @@
+services:
+  host-config:
+    image: debian:trixie-slim
+    container_name: host-config
+    restart: "no"
+    privileged: true
+    pid: host
+    network_mode: none
+    environment:
+      DRY_RUN: "1"
+    volumes:
+      - ./files:/files:ro
+      - ./run.sh:/run.sh:ro
+    command: ["sh", "/run.sh"]
