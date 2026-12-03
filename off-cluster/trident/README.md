@@ -5,7 +5,7 @@ VPS outside the home network: WireGuard hub and public entry point (`nginx/`, fo
 WireGuard hub (10.8.0.1). Only the Traefik VIP (192.168.1.200/32) is reachable through aegis (primary) or keraunos (backup), not the whole LAN (a compromised hub cannot reach the NAS or the nodes);
 WireGuard routes a prefix to one peer only, so `wg-lan-failover` moves it to the gateway that answers.
 
-Host files are applied by the `host` stack (doco-cd). It only reports differences (`docker logs host-config`) until `DRY_RUN` is `"0"` in `host/compose.yaml`.
+Host files are applied by the `host` stack (doco-cd). Logs: `docker logs host-config`.
 
 Rebuild on a fresh Debian VPS, from the Mac: `./bootstrap.sh <ssh host>`, then update the IP in DNS and in the WireGuard peers.
 
