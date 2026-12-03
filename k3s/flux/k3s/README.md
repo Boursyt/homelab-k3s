@@ -13,5 +13,6 @@ One Flux `Kustomization` per directory of `k3s/`.
 | `kustomization-kube-vip.yaml` | `k3s/kube-vip` |
 | `kustomization-metrics.yaml` | `k3s/metrics` |
 | `kustomization-nfs.yaml` | `k3s/nfs` |
+| `kustomization-node-config.yaml` | host configuration of the nodes (`k3s/nodes/`) |
 | `kustomization-system-upgrade.yaml` | `k3s/system-upgrade` |
 | `kustomization-traefik.yaml` | `k3s/traefik` |

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-config
+  namespace: node-config
+spec:
+  selector:
+    matchLabels: {app: node-config}
+  updateStrategy:
+    rollingUpdate: {maxUnavailable: 1}
+  template:
+    metadata:
+      labels: {app: node-config}
+    spec:
+      serviceAccountName: node-config
+      hostPID: true
+      hostNetwork: true
+      priorityClassName: system-node-critical
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: apply
+          image: debian:trixie-slim
+          command: ["sh", "/files/run.sh"]
+          env:
+            - {name: DRY_RUN, value: "1"}
+          securityContext:
+            privileged: true
+          readinessProbe:
+            exec: {command: [test, -f, /tmp/ok]}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: files, mountPath: /files}
+      volumes:
+        - name: files
+          configMap:
+            name: node-config

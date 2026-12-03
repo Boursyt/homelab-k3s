@@ -1,0 +1,13 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: node-config
+  namespace: flux-system
+spec:
+  path: ./k3s/nodes
+  sourceRef: { kind: GitRepository, name: homelab }
+  interval: 10m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true

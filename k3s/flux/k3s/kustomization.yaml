@@ -10,5 +10,6 @@ resources:
   - kustomization-kube-vip.yaml
   - kustomization-metrics.yaml
   - kustomization-nfs.yaml
+  - kustomization-node-config.yaml
   - kustomization-system-upgrade.yaml
   - kustomization-traefik.yaml

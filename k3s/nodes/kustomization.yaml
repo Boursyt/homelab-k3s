@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - serviceaccount-node-config.yaml
+  - clusterrole-node-config.yaml
+  - clusterrolebinding-node-config.yaml
+  - daemonset-node-config.yaml
+configMapGenerator:
+  - name: node-config
+    namespace: node-config
+    files:
+      - apply.sh
+      - run.sh
+      - sysctl/90-bbr.conf
+      - sysctl/bbr.conf
+      - journald/50-persistent.conf
+      - journald/size.conf
+      - systemd/reap-unknown-pods.sh
+      - systemd/reap-unknown-pods.service
+      - systemd/reap-unknown-pods.timer
+      - systemd/data-mounts.conf
+      - log2ram/log2ram.conf
+      - wireguard/wg0-aegis.conf
+      - wireguard/wg0-bident.conf
+      - wireguard/wg0-doru.conf
+      - wireguard/wg0-harpe.conf
+      - wireguard/wg0-keraunos.conf
+      - wireguard/wg0-labrys.conf
+      - wireguard/wg0-xiphos.conf
+      - config-aegis.yaml
+      - config-bident.yaml
+      - config-doru.yaml
+      - config-harpe.yaml
+      - config-keraunos.yaml
+      - config-labrys.yaml
+      - config-xiphos.yaml
