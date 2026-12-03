@@ -1,2 +1,5 @@
 name: nginx
 working_dir: off-cluster/trident/nginx
+---
+name: host
+working_dir: off-cluster/trident/host

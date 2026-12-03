@@ -5,13 +5,14 @@ VPS outside the home network: WireGuard hub and public entry point (`nginx/`, fo
 WireGuard hub (10.8.0.1). Only the Traefik VIP (192.168.1.200/32) is reachable through aegis (primary) or keraunos (backup), not the whole LAN (a compromised hub cannot reach the NAS or the nodes);
 WireGuard routes a prefix to one peer only, so `wg-lan-failover` moves it to the gateway that answers.
 
-    sudo install -m 755 wg-lan-failover.sh /usr/local/bin/wg-lan-failover
-    sudo install -m 644 wg-lan-failover.service wg-lan-failover.timer /etc/systemd/system/
-    sudo systemctl daemon-reload && sudo systemctl enable --now wg-lan-failover.timer
+Host files are applied by the `host` stack (doco-cd). It only reports differences (`docker logs host-config`) until `DRY_RUN` is `"0"` in `host/compose.yaml`.
+
+Rebuild on a fresh Debian VPS, from the Mac: `./bootstrap.sh <ssh host>`, then update the IP in DNS and in the WireGuard peers.
 
 | Path | Content |
 |---|---|
-| `wg-lan-failover.*` | moves the VIP route to the WireGuard gateway that answers |
+| `host/` | firewall, WireGuard hub, VIP failover, sysctl (BBR), packages |
+| `bootstrap.sh` | rebuilds the VPS: Docker, host files, doco-cd |
+| `secret-wireguard.sops.yaml` | private key of the WireGuard hub |
 | `nginx/` | public reverse proxy (TLS passthrough), deployed by doco-cd |
-| `doco-cd/` | doco-cd: applies `.doco-cd.trident.yml` (the nginx stack) from git |
-| `firewall/` | inbound filter: 22, 80, 443, WireGuard |
+| `doco-cd/` | doco-cd: applies `.doco-cd.trident.yml` from git |
