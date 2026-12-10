@@ -1,6 +1,6 @@
 push-gitlab-com:
   stage: publish
-  image: alpine:3.24
+  image: alpine:3.25
   resource_group: gitlab-com
   rules:
     - if: $CI_SERVER_HOST == "git.lab.theoboursy.fr" && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
