@@ -18,5 +18,5 @@ data:
       network_key: GENERATE
       pan_id: GENERATE
       ext_pan_id: GENERATE
-      log_level: info
+      log_level: warning
       log_output: [console]
