@@ -20,7 +20,7 @@ spec:
           # Garage buckets (registry, artifacts, uploads, packages…) copied through the S3 API, then added to the restic repository
           initContainers:
             - name: sync
-              image: rclone/rclone:1.76.0
+              image: rclone/rclone:1.76.1
               args: [sync, "garage:", /data, --transfers, "8", --checkers, "8", --stats-one-line, -v, --cache-dir, /tmp/rclone, --config, /dev/null]
               env:
                 - { name: RCLONE_CONFIG_GARAGE_TYPE, value: s3 }
