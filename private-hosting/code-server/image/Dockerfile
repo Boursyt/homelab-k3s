@@ -1,4 +1,4 @@
-FROM codercom/code-server:4.146.0
+FROM codercom/code-server:4.150.0
 
 USER root
 ARG TARGETARCH
