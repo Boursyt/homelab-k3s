@@ -22,7 +22,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: valkey
-          image: valkey/valkey:9.2.1-alpine
+          image: valkey/valkey:9.2.2-alpine
           # Sidekiq queues and sessions live here: AOF on the NAS, never evict
           args:
             [
