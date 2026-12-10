@@ -17,6 +17,8 @@ kubelet-arg:
   - kube-reserved=cpu=500m,memory=1536Mi
   - system-reserved=cpu=250m,memory=512Mi
   - eviction-hard=memory.available<300Mi,nodefs.available<10%,imagefs.available<10%
+  - container-log-max-size=5Mi
+  - container-log-max-files=2
 kube-apiserver-arg:
   - default-not-ready-toleration-seconds=60
   - default-unreachable-toleration-seconds=60
