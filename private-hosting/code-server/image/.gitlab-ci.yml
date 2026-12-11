@@ -1,5 +1,5 @@
 build:
-  image: { name: "ghcr.io/osscontainertools/kaniko:v1.24.1-debug", entrypoint: [""] }
+  image: { name: "ghcr.io/osscontainertools/kaniko:v1.29.3-debug", entrypoint: [""] }
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
