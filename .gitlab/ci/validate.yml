@@ -30,3 +30,11 @@ kubeconform:
       -schema-location default
       -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
       rendered
+
+repo-checks:
+  stage: validate
+  image: { name: "ghcr.io/fluxcd/flux-cli:v2.10.2", entrypoint: [""] }
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - sh .gitlab/scripts/check-repo.sh
