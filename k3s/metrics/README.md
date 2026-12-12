@@ -2,6 +2,8 @@
 
 Collection of every metric into VictoriaMetrics and every pod log into VictoriaLogs, both on the NAS (no Prometheus, no Loki).
 
+vmagent and vmalert select every scrape and rule of every namespace: an app puts its own `VMPodScrape` / `VMRule` and dashboard in its directory, and its Flux Kustomization depends on `metrics` (the CRDs come from the operator). Only what has no owner stays here.
+
 | File | Content |
 |---|---|
 | `namespace.yaml` | `monitoring` namespace |
@@ -15,16 +17,9 @@ Collection of every metric into VictoriaMetrics and every pod log into VictoriaL
 | `service-victorialogs.yaml`, `endpointslice-victorialogs-nas.yaml` | in-cluster name of VictoriaLogs, pointing to the NAS |
 | `vmagent-vmagent.yaml` | scraper, writes to VictoriaMetrics |
 | `secret-vmagent-scrape-token.yaml` | token used to scrape the Kubernetes components |
-| `daemonset-smartctl-exporter.yaml`, `vmpodscrape-smartctl-exporter.yaml` | SMART health of the OptiPlex disks (privileged, amd64 nodes only: SD cards have no SMART) |
-| `vmstaticscrape-smartctl-nas.yaml` | SMART exporter of the NAS (`:9633`) |
-| `vmrule-homelab.yaml` | alert rules (backups, nodes, Flux, crash loops, OOM, disks, hardware/SMART) with a `topic` label used by the Discord bot to pick the channel |
 | `vmalert-vmalert.yaml` | evaluates the recording rules the Kubernetes dashboards need; its alerts go to the Discord bot (`alerting-bots`, bearer token Secret `alerting-bots-webhook`) |
-| `vmrule-apps.yaml` | alert rules for apps (Gatus, Traefik errors and latency), resources and databases, each with a Grafana `dashboard` link carrying the selector |
-| `vmrule-crowdsec.yaml`, `vmpodscrape-crowdsec.yaml` | CrowdSec LAPI, agent and AppSec scrape (`:6060`) and alert rules (LAPI/AppSec down, bouncer errors, ban decisions) |
-| `vmrule-platform.yaml` | alert rules for etcd, certificates (cert-manager) and the NAS UPS |
-| `vmservicescrape-cert-manager.yaml`, `vmstaticscrape-etcd.yaml`, `vmstaticscrape-nut-nas.yaml` | cert-manager metrics, etcd metrics (`:2381`, `etcd-expose-metrics` in the server configs), UPS exporter of the NAS (`:9199`) |
-| `vmstaticscrape-*.yaml` | targets outside Kubernetes: node-exporters, NAS Postgres, PgBouncer, cAdvisor, doco-cd (NAS, `:9120`), Home Assistant |
-| `cronjob-speedtest.yaml` | internet speed from a node every 6 h |
 | `*-vmauth-public.yaml` | read-only VictoriaMetrics proxy for the public Glance: query endpoints only, reachable only from `glance-public` |
-| `vmstaticscrape-gatus.yaml`, `vmstaticscrape-gatus-public.yaml` | check results of the private and public Gatus (jobs `gatus`, `gatus-public`) |
+| `vmrule-homelab.yaml`, `vmrule-apps.yaml`, `vmrule-platform.yaml` | generic alerts (nodes, Flux, crash loops, OOM, resources, apps, etcd) with a `topic` label used by the Discord bot to pick the channel and a Grafana `dashboard` link. App and hardware alerts live with their app |
+| `vmstaticscrape-etcd.yaml`, `vmstaticscrape-node-exporter.yaml` | etcd (`:2381`, `etcd-expose-metrics` in the server configs) and node-exporters |
+| `etcd.json`, `flux-cluster.json`, `flux-control-plane.json` | Grafana dashboards: etcd; Flux objects and controllers from [fluxcd/flux2-monitoring-example](https://github.com/fluxcd/flux2-monitoring-example) (commit 7ab65dc). The Flux scrape stays here: the `flux` Kustomization creates `metrics`, so it cannot depend on it |
 | `secret-victoriametrics-auth.sops.yaml`, `secret-victorialogs-auth.sops.yaml`, `secret-vmauth-public.sops.yaml` | Secrets encrypted with SOPS (see the root README) |

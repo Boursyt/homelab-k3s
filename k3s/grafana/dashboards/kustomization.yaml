@@ -8,27 +8,7 @@ generatorOptions:
   annotations:
     grafana_folder: Homelab
 configMapGenerator:
-  - name: dashboard-etcd
-    files: [etcd.json]
-  - name: dashboard-ups
-    files: [ups.json]
   - name: dashboard-app-overview
     files: [app-overview.json]
-  - name: dashboard-k3s-traefik
-    files: [k3s-traefik.json]
-  - name: dashboard-postgres
-    files: [postgres.json]
-  - name: dashboard-nas-docker
-    files: [nas-docker.json]
-  - name: dashboard-plugs
-    files: [plugs.json]
-  - name: dashboard-flux-cluster
-    files: [flux-cluster.json]
-  - name: dashboard-flux-control-plane
-    files: [flux-control-plane.json]
   - name: dashboard-logs
     files: [logs.json]
-  - name: dashboard-traefik-access
-    files: [traefik-access.json]
-  - name: dashboard-crowdsec
-    files: [crowdsec.json]

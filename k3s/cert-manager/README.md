@@ -13,5 +13,7 @@ TLS: two wildcard Let's Encrypt certificates (DNS-01 on Google Cloud DNS) used b
 | `tlsoption-default.yaml` | strict SNI (no handshake without a matching certificate) and TLS 1.2 minimum, for every router |
 | `tlsstore-default.yaml` | both wildcards listed for SNI matching (required by `sniStrict`), private one also the default certificate |
 | `secret-clouddns-key.sops.yaml` | Secrets encrypted with SOPS (see the root README) |
+| `vmservicescrape-cert-manager.yaml` | cert-manager metrics |
+| `vmrule-cert-manager.yaml` | alerts: certificate expiry and failed renewals |
 
 No ACME email: Let's Encrypt no longer sends expiry emails, and expiry is watched by Gatus (certificate older than 14 days before expiry = alert).

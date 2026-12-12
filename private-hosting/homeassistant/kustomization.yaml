@@ -9,6 +9,7 @@ resources:
   - pvc-homeassistant-config.yaml
   - secret-homeassistant-db.sops.yaml
   - service-homeassistant.yaml
+  - vmstaticscrape-homeassistant.yaml
 configMapGenerator:
   - name: homeassistant-config
     files:

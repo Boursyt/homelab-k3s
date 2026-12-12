@@ -6,3 +6,15 @@ resources:
   - secret-crowdsec-lapi.sops.yaml
   - helmrelease-crowdsec.yaml
   - service-crowdsec-appsec-private.yaml
+  - vmpodscrape-crowdsec.yaml
+  - vmrule-crowdsec.yaml
+configMapGenerator:
+  - name: dashboard-crowdsec
+    namespace: monitoring
+    files: [crowdsec.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab

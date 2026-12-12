@@ -15,5 +15,6 @@ Nightly backups of every Postgres database and of all app volumes, to the NAS an
 | `cronjob-garage-backup.yaml` | 03:00: copies every Garage bucket (GitLab registry, artifacts, uploads…) through the S3 API (rclone, read-only key `backup`) and adds them to the restic repository with the tag `garage`; the 03:30 job prunes and copies them to GCS like the rest |
 | `cronjob-restic.yaml` | 03:30: restic backup of the app volumes, Nextcloud files (without preview cache) and dumps to the NAS, then copy to GCS |
 | `secret-garage-backup.sops.yaml`, `secret-k3s-etcd-s3.sops.yaml`, `secret-postgres-admin.sops.yaml`, `secret-postgres-gitlab-admin.sops.yaml`, `secret-postgres-public-admin.sops.yaml`, `secret-restic.sops.yaml`, `secret-victoriametrics-auth.sops.yaml` | Secrets encrypted with SOPS (see the root README) |
+| `vmrule-backup.yaml` | alerts: backup jobs failed or stale |
 
 `pg-dump` and `restic` run as root: UGOS ACLs deny every other uid on the backups share over NFS. `restic` because it reads every app's files, with only `DAC_READ_SEARCH` and read-only mounts.

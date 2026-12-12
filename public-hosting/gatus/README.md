@@ -11,6 +11,7 @@ Public status page (status.lab.pub.theoboursy.fr), separate from the private one
 | `ingress-gatus.yaml` | `status.lab.pub.theoboursy.fr` |
 | `networkpolicy-gatus.yaml` | in: Traefik, vmagent; out: DNS, public Postgres, internet on 443 (public services are checked through their public URL) |
 | `secret-gatus-db.sops.yaml`, `secret-gatus-ntfy.sops.yaml` | Secrets encrypted with SOPS (see the root README) |
+| `vmstaticscrape-gatus-public.yaml` | check results of the public Gatus (job `gatus-public`) |
 
 Secret (SOPS-encrypted): `gatus-db` (`username`, `password`), role `gatus` on the public PostgreSQL.
 

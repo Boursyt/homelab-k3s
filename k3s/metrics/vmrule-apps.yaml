@@ -97,26 +97,3 @@ spec:
           annotations:
             summary: "Host {{ $labels.name }} does not answer"
             link_status: "https://status.lab.theoboursy.fr"
-    - name: databases
-      rules:
-        - alert: PostgresDown
-          expr: pg_up == 0
-          for: 3m
-          labels: { topic: storage, severity: critical }
-          annotations:
-            summary: "PostgreSQL {{ $labels.stack }} ({{ $labels.role }}) is down"
-            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"
-        - alert: PostgresConnectionsHigh
-          expr: sum by (stack, role) (pg_stat_activity_count) / max by (stack, role) (pg_settings_max_connections) > 0.8
-          for: 10m
-          labels: { topic: storage, severity: warning }
-          annotations:
-            summary: "PostgreSQL {{ $labels.stack }} ({{ $labels.role }}) uses {{ $value | humanizePercentage }} of its connections"
-            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"
-        - alert: PgbouncerClientsWaiting
-          expr: pgbouncer_pools_client_waiting_connections > 0
-          for: 10m
-          labels: { topic: storage, severity: warning }
-          annotations:
-            summary: "PgBouncer {{ $labels.stack }}: {{ $value }} clients wait for a connection"
-            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-postgres/postgresql-pgbouncer-nas"
