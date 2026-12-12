@@ -1,0 +1,38 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: crowdsec-priv
+  namespace: kube-system
+spec:
+  plugin:
+    crowdsec:
+      enabled: true
+      logLevel: INFO
+      logFormat: json
+      # appsec mode never applies LAPI IP bans on private traffic; LAN/VPN can never be locked out
+      crowdsecMode: appsec
+      crowdsecLapiScheme: http
+      crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
+      crowdsecLapiKeyFile: /etc/traefik/crowdsec/lapi-key
+      httpTimeoutSeconds: 2
+      crowdsecAppsecEnabled: true
+      crowdsecAppsecScheme: http
+      crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+      crowdsecAppsecPath: /private/
+      crowdsecAppsecKeyFile: /etc/traefik/crowdsec/lapi-key
+      crowdsecAppsecFailureBlock: false
+      crowdsecAppsecUnreachableBlock: false
+      crowdsecAppsecUnreadableBodyBlock: false
+      crowdsecAppsecTimeoutMilliseconds: 500
+      crowdsecAppsecBodyLimit: 1048576
+      crowdsecAppsecExcludedLocations:
+        - registry.lab.theoboursy.fr
+        - s3.lab.theoboursy.fr
+        - git.lab.theoboursy.fr/boursyt
+        - git.lab.theoboursy.fr/uploads
+        - ha.lab.theoboursy.fr/api/websocket
+        - zigbee.lab.theoboursy.fr/api
+        - code.lab.theoboursy.fr/stable
+        - code.lab.theoboursy.fr/proxy
+        - /health
+        - /healthz

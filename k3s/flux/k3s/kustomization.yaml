@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - kustomization-backup.yaml
   - kustomization-cert-manager.yaml
+  - kustomization-crowdsec.yaml
   - kustomization-databases.yaml
   - kustomization-devices.yaml
   - kustomization-flux.yaml

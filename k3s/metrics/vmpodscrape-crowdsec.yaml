@@ -1,0 +1,11 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: crowdsec
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [crowdsec] }
+  selector:
+    matchLabels: { k8s-app: crowdsec }
+  podMetricsEndpoints:
+    - port: metrics

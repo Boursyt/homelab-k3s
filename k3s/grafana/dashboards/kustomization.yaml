@@ -30,3 +30,5 @@ configMapGenerator:
     files: [logs.json]
   - name: dashboard-traefik-access
     files: [traefik-access.json]
+  - name: dashboard-crowdsec
+    files: [crowdsec.json]

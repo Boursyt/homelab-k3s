@@ -5,7 +5,11 @@ Traefik, the ingress controller. Was the Traefik bundled with k3s; it is now a F
 
 | File | Content |
 |---|---|
-| `helmrelease-traefik.yaml` | chart `traefik/traefik`, 2 replicas, HTTPS redirect, metrics, dashboard, entrypoints |
+| `helmrelease-traefik.yaml` | chart `traefik/traefik`, 2 replicas, HTTPS redirect, metrics, dashboard, entrypoints, local CrowdSec plugin (`busybox:1.38` initContainer already used elsewhere in the repo; Traefik is `FROM scratch`) |
+| `configmap-crowdsec-plugin.yaml` | vendored `crowdsec-bouncer-traefik-plugin` v1.8.4 archive (no download from plugins.traefik.io at boot) |
+| `secret-traefik-crowdsec.sops.yaml` | CrowdSec LAPI/AppSec bouncer key (SOPS) |
+| `middleware-crowdsec-pub.yaml` | CrowdSec stream bouncer + AppSec (`/public/`) attached to `websecure-pub` |
+| `middleware-crowdsec-priv.yaml` | CrowdSec AppSec-only (`/private/`, no IP ban) attached to `websecure` |
 
 Entrypoints on the VIP: `web` (80) and `websecure` (443) are the defaults, used by every Ingress without annotation (private services).
 `websecure-pub` (8443) is the only target of the public reverse proxy on trident; public Ingresses opt in with

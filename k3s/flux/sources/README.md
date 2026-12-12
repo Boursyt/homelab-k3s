@@ -6,6 +6,7 @@ Where Flux reads from: this repository (GitLab mirror) and the chart repositorie
 |---|---|
 | `gitrepository-homelab.yaml` | https://gitlab.com/Boursyt/homelab-k3s.git |
 | `helmrepository-collabora.yaml` | https://collaboraonline.github.io/online/ |
+| `helmrepository-crowdsec.yaml` | https://crowdsecurity.github.io/helm-charts |
 | `helmrepository-csi-driver-nfs.yaml` | https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts |
 | `helmrepository-gitea.yaml` | https://dl.gitea.com/charts/ |
 | `helmrepository-gitlab.yaml` | https://charts.gitlab.io |

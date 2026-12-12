@@ -1,0 +1,65 @@
+# CrowdSec
+
+CrowdSec LAPI, Traefik log agent and AppSec WAF (2 replicas). LAPI and AppSec run on amd64 OptiPlex nodes; the lightweight log agent runs as a DaemonSet on all nodes so Traefik scheduling stays untouched.
+
+| File | Content |
+|---|---|
+| `namespace.yaml` | `crowdsec` namespace |
+| `helmrelease-crowdsec.yaml` | chart `crowdsec/crowdsec`, LAPI (NAS Postgres), agent (Traefik JSON logs), AppSec (2 replicas, `/public/` + `/private/`) |
+| `secret-crowdsec-db.sops.yaml` | NAS PostgreSQL password (`DB_PASSWORD`), encrypted with SOPS |
+| `secret-crowdsec-lapi.sops.yaml` | `csLapiSecret`, `registrationToken` and Traefik bouncer key (`bouncer-key-traefik`), encrypted with SOPS |
+
+## Design notes
+
+- **Detection mode first**: both AppSec profiles (`homelab/appsec-public` and `homelab/appsec-private`) evaluate rules out-of-band (`default_remediation: bypass`, `outofband_rules` only). Public LAPI bans apply only on `websecure-pub` (`crowdsec-pub`). Private traffic (`crowdsec-priv`) uses `crowdsecMode: appsec` so LAN/VPN IPs are never banned by the bouncer; `192.168.1.0/24`, `10.8.0.0/24` and `10.42.0.0/16` are also whitelisted in LAPI `profiles.yaml`, `capi_whitelists.yaml` and `s02-enrich`.
+- **Vendored Traefik plugin**: `k3s/traefik/configmap-crowdsec-plugin.yaml` ships `crowdsec-bouncer-traefik-plugin` v1.8.4 and is unpacked at boot by `busybox:1.38` (already used by `homeassistant`, `zigbee2mqtt`, `nextcloud`; Traefik itself is `FROM scratch`). Traefik memory limit is `512Mi` (Yaegi + 1 MiB body buffering) and AppSec is `768Mi` (OWASP CRS).
+- **CAPI (Community API)**: disabled by default (`DISABLE_ONLINE_API: "true"` in `lapi.env`). No attack signals are shared with CrowdSec, and the CrowdSec Community Blocklist is not pulled. Set `DISABLE_ONLINE_API: "false"` to opt in.
+- **Scheduling**: LAPI and AppSec run on `amd64` OptiPlex nodes only (`kubernetes.io/arch: amd64`). The `agent` DaemonSet runs multi-arch on all nodes so Traefik does not need an `amd64` `nodeSelector`.
+- **SecurityContext exceptions**: the upstream `crowdsecurity/crowdsec` image runs as root (uid 0) because `docker_start.sh` writes `/etc/crowdsec` and `/var/lib/crowdsec`; all pods drop `ALL` capabilities with `allowPrivilegeEscalation: false` and `RuntimeDefault` seccomp, and the agent adds `DAC_READ_SEARCH` to read `/var/log/pods` on the host.
+
+## Manual prerequisite (NAS PostgreSQL)
+
+Create the `crowdsec` role and database on the private NAS Postgres before merging:
+
+```sql
+CREATE ROLE crowdsec LOGIN PASSWORD '<DB_PASSWORD>';
+CREATE DATABASE crowdsec OWNER crowdsec;
+REVOKE ALL ON DATABASE crowdsec FROM PUBLIC;
+```
+
+## Validation and test checklist
+
+1. Render & schema check: `.gitlab/scripts/validate.sh`, `kubeconform`, `helm template` duplicate-env check, `kubectl apply --server-side --dry-run=server`.
+2. Throwaway Traefik test (separate namespace, vendored plugin ConfigMap + initContainer + real `kubernetescrd` provider + `@kubernetescrd` entrypoint middlewares): verify plugin loads offline without reaching `plugins.traefik.io`, fails open (`200 OK`) when LAPI/AppSec are unreachable, and skips excluded hosts.
+3. Post-merge live verification:
+   - `kubectl get pods -n crowdsec` and `kubectl top pod -n crowdsec` (check AppSec memory with CRS against `768Mi`) and `kubectl top pod -n kube-system -l app.kubernetes.io/name=traefik` (against `512Mi`).
+   - `kubectl exec -n crowdsec deploy/crowdsec-lapi -- wget -qO- http://127.0.0.1:6060/metrics | grep -E '^cs_(lapi_bouncer|active_decisions)'`
+   - `kubectl exec -n crowdsec deploy/crowdsec-appsec -- wget -qO- http://127.0.0.1:6060/metrics | grep -E '^cs_appsec_'`
+   - Nextcloud login, upload and download (`cloud.lab.pub`).
+   - Collabora document edit (`office.lab.pub`).
+   - `git push` to `git.lab` and `docker push` to `registry.lab`.
+   - WebSocket session on `code.lab`, `ha.lab`, `zigbee.lab`.
+   - Fake ban of a test public IP (`kubectl exec -n crowdsec deploy/crowdsec-lapi -- cscli decisions add --ip 198.51.100.10 --duration 5m --type ban`), verify `403` via `websecure-pub`, then remove (`cscli decisions delete --ip 198.51.100.10`).
+   - Scale LAPI to 0 temporarily (`kubectl scale -n crowdsec deploy/crowdsec-lapi --replicas=0`), verify public and private traffic still pass (fail-open), then restore to 1.
+
+## Rollback
+
+### Normal git rollback (Traefik healthy)
+Remove the `middlewares:` lines under `ports.websecure.http` and `ports.websecure-pub.http` in `k3s/traefik/helmrelease-traefik.yaml` without touching any app.
+
+### Break-glass rollback (no `git.lab` required)
+If Traefik fails to start, `git.lab.theoboursy.fr` web UI is unreachable (though the Kubernetes API on VIP `192.168.1.200:6443` remains up). Roll back Traefik directly via `flux` and `helm` (`maxSurge: 0` + `maxUnavailable: 1` + PDB `minAvailable: 1` also preserve one healthy pod during a failed rollout):
+
+```bash
+flux suspend hr traefik -n kube-system
+helm history traefik -n kube-system
+helm rollback traefik <PREVIOUS_REVISION> -n kube-system
+kubectl -n kube-system rollout status deploy/traefik
+```
+
+Once `git.lab` is back and the fix is merged on `main`, resume Flux management:
+
+```bash
+flux resume hr traefik -n kube-system
+flux reconcile hr traefik -n kube-system --with-source
+```
