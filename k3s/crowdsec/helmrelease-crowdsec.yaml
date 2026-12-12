@@ -124,8 +124,6 @@ spec:
 
     agent:
       enabled: true
-      nodeSelector:
-        kubernetes.io/arch: amd64
       tolerations:
         - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
       acquisition:
@@ -223,7 +221,7 @@ spec:
         privileged: false
         capabilities: { drop: [ALL] }
       resources:
-        requests: { cpu: 50m, memory: 192Mi }
-        limits:   { memory: 512Mi }
+        requests: { cpu: 50m, memory: 256Mi }
+        limits:   { memory: 768Mi }
       metrics:
         enabled: true

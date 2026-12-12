@@ -31,12 +31,20 @@ spec:
             summary: "CrowdSec AppSec has only {{ $value }} healthy replica(s) (expected 2)"
             dashboard: "https://grafana.lab.theoboursy.fr/explore"
             runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
-        - alert: CrowdSecBouncerErrors
-          expr: sum(rate(cs_lapi_bouncer_requests_total{status=~"4..|5.."}[5m])) > 0 or sum(rate(cs_appsec_outofband_dropped_total[5m])) > 0
+        - alert: CrowdSecBouncerStale
+          expr: rate(cs_lapi_bouncer_requests_total{bouncer="traefik"}[10m]) == 0
           for: 5m
           labels: { topic: infra, severity: warning }
           annotations:
-            summary: "CrowdSec bouncer LAPI errors or AppSec out-of-band drops detected"
+            summary: "Traefik CrowdSec bouncer stopped polling LAPI (auth or network error)"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
+        - alert: CrowdSecAppsecOutOfBandDropped
+          expr: increase(cs_appsec_outofband_dropped_total[5m]) > 0
+          for: 5m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "CrowdSec AppSec dropped out-of-band requests (queue full)"
             dashboard: "https://grafana.lab.theoboursy.fr/explore"
             runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
         - alert: CrowdSecBanDecision
