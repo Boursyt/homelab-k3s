@@ -22,8 +22,10 @@ resources:
   - service-vmauth-public.yaml
   - vmagent-vmagent.yaml
   - vmalert-vmalert.yaml
+  - vmpodscrape-crowdsec.yaml
   - vmpodscrape-smartctl-exporter.yaml
   - vmrule-apps.yaml
+  - vmrule-crowdsec.yaml
   - vmrule-homelab.yaml
   - vmrule-platform.yaml
   - vmservicescrape-cert-manager.yaml

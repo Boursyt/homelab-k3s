@@ -1,0 +1,48 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: crowdsec
+  namespace: monitoring
+spec:
+  groups:
+    - name: crowdsec
+      rules:
+        - alert: CrowdSecLapiDown
+          expr: absent(up{namespace="crowdsec", pod=~"crowdsec-lapi-.*"} == 1)
+          for: 2m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "CrowdSec LAPI is unreachable (Traefik fails open)"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md#rollback"
+        - alert: CrowdSecAppsecDown
+          expr: absent(up{namespace="crowdsec", pod=~"crowdsec-appsec-.*"} == 1)
+          for: 2m
+          labels: { topic: infra, severity: critical }
+          annotations:
+            summary: "No CrowdSec AppSec replica is reachable (Traefik fails open)"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md#rollback"
+        - alert: CrowdSecAppsecDegraded
+          expr: count(up{namespace="crowdsec", pod=~"crowdsec-appsec-.*"} == 1) < 2
+          for: 5m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "CrowdSec AppSec has only {{ $value }} healthy replica(s) (expected 2)"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
+        - alert: CrowdSecBouncerErrors
+          expr: sum(rate(cs_lapi_bouncer_requests_total{status=~"4..|5.."}[5m])) > 0 or sum(rate(cs_appsec_outofband_dropped_total[5m])) > 0
+          for: 5m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "CrowdSec bouncer LAPI errors or AppSec out-of-band drops detected"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
+        - alert: CrowdSecBanDecision
+          expr: sum(cs_active_decisions{action="ban"}) > 0
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "CrowdSec has {{ $value }} active ban decision(s)"
+            dashboard: "https://grafana.lab.theoboursy.fr/explore"
+            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
