@@ -8,4 +8,5 @@ resources:
   - clusterissuer-letsencrypt-staging.yaml
   - helmrelease-cert-manager.yaml
   - secret-clouddns-key.sops.yaml
+  - tlsoption-default.yaml
   - tlsstore-default.yaml
