@@ -11,7 +11,7 @@ TLS: two wildcard Let's Encrypt certificates (DNS-01 on Google Cloud DNS) used b
 | `certificate-lab-wildcard.yaml` | `lab.theoboursy.fr` + `*.lab.theoboursy.fr` |
 | `certificate-lab-pub-wildcard.yaml` | `lab.pub.theoboursy.fr` + `*.lab.pub.theoboursy.fr` (public services) |
 | `tlsoption-default.yaml` | strict SNI (no handshake without a matching certificate) and TLS 1.2 minimum, for every router |
-| `tlsstore-default.yaml` | private wildcard as Traefik's default certificate, public one picked by SNI |
+| `tlsstore-default.yaml` | both wildcards listed for SNI matching (required by `sniStrict`), private one also the default certificate |
 | `secret-clouddns-key.sops.yaml` | Secrets encrypted with SOPS (see the root README) |
 
 No ACME email: Let's Encrypt no longer sends expiry emails, and expiry is watched by Gatus (certificate older than 14 days before expiry = alert).

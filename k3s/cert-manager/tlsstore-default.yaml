@@ -7,4 +7,5 @@ spec:
   defaultCertificate:
     secretName: lab-wildcard-tls
   certificates:
+    - secretName: lab-wildcard-tls
     - secretName: lab-pub-wildcard-tls
