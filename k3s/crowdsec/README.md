@@ -6,6 +6,7 @@ CrowdSec LAPI, Traefik log agent and AppSec WAF (2 replicas). LAPI and AppSec ru
 |---|---|
 | `namespace.yaml` | `crowdsec` namespace |
 | `helmrelease-crowdsec.yaml` | chart `crowdsec/crowdsec`, LAPI (NAS Postgres), agent (Traefik JSON logs), AppSec (2 replicas, `/public/` + `/private/`) |
+| `service-crowdsec-appsec-private.yaml` | Service for the private AppSec listener (:7423); the chart Service only exposes the public one (:7422), and two acquisitions cannot share a port |
 | `secret-crowdsec-db.sops.yaml` | NAS PostgreSQL password (`DB_PASSWORD`), encrypted with SOPS |
 | `secret-crowdsec-lapi.sops.yaml` | `csLapiSecret`, `registrationToken` and Traefik bouncer key (`bouncer-key-traefik`), encrypted with SOPS |
 

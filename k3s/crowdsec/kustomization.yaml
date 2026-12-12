@@ -5,3 +5,4 @@ resources:
   - secret-crowdsec-db.sops.yaml
   - secret-crowdsec-lapi.sops.yaml
   - helmrelease-crowdsec.yaml
+  - service-crowdsec-appsec-private.yaml
