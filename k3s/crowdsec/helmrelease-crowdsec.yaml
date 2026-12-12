@@ -129,6 +129,7 @@ spec:
       acquisition:
         - namespace: kube-system
           podName: traefik-*
+          poll_without_inotify: true
           program: traefik
       env:
         - name: COLLECTIONS
@@ -181,7 +182,7 @@ spec:
       configs:
         appsec-public.yaml: |
           name: homelab/appsec-public
-          default_remediation: bypass
+          default_remediation: allow
           outofband_rules:
             - crowdsecurity/base-config
             - crowdsecurity/vpatch-*
@@ -206,7 +207,7 @@ spec:
                 - SendAlert()
         appsec-private.yaml: |
           name: homelab/appsec-private
-          default_remediation: bypass
+          default_remediation: allow
           outofband_rules:
             - crowdsecurity/base-config
             - crowdsecurity/vpatch-*

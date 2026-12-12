@@ -26,6 +26,7 @@ spec:
       crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
       crowdsecAppsecPath: /public/
       crowdsecAppsecKeyFile: /etc/traefik/crowdsec/lapi-key
+      remediationFallback: ignore
       crowdsecAppsecFailureBlock: false
       crowdsecAppsecUnreachableBlock: false
       crowdsecAppsecUnreadableBodyBlock: false
