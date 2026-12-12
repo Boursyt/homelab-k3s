@@ -1,0 +1,227 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crowdsec
+  namespace: crowdsec
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: crowdsec
+      version: 0.24.3
+      sourceRef: { kind: HelmRepository, name: crowdsec, namespace: flux-system }
+  upgrade:
+    remediation: { retries: 3 }
+  values:
+    container_runtime: containerd
+    image:
+      repository: crowdsecurity/crowdsec
+      tag: v1.8.3
+
+    secrets:
+      externalSecret:
+        name: crowdsec-lapi
+        csLapiSecretKey: csLapiSecret
+        registrationTokenKey: registrationToken
+
+    config:
+      config.yaml.local: |
+        common:
+          log_media: stdout
+          log_level: info
+          log_format: json
+        api:
+          server:
+            auto_registration:
+              enabled: true
+              token: "${REGISTRATION_TOKEN}"
+              allowed_ranges:
+                - "127.0.0.1/32"
+                - "10.42.0.0/16"
+        db_config:
+          type: postgresql
+          user: crowdsec
+          password: "${DB_PASSWORD}"
+          db_name: crowdsec
+          host: postgres.databases.svc.cluster.local
+          port: 5432
+          sslmode: require
+      agent_config.yaml.local: |
+        common:
+          log_media: stdout
+          log_level: info
+          log_format: json
+      appsec_config.yaml.local: |
+        common:
+          log_media: stdout
+          log_level: info
+          log_format: json
+      capi_whitelists.yaml: |
+        ips: []
+        cidrs:
+          - 192.168.1.0/24
+          - 10.8.0.0/24
+          - 10.42.0.0/16
+      profiles.yaml: |
+        name: default_ip_remediation
+        filters:
+          - Alert.Remediation == true && Alert.GetScope() == "Ip" && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
+        decisions:
+          - type: ban
+            duration: 4h
+        on_success: break
+        ---
+        name: default_range_remediation
+        filters:
+          - Alert.Remediation == true && Alert.GetScope() == "Range" && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
+        decisions:
+          - type: ban
+            duration: 4h
+        on_success: break
+      parsers:
+        s02-enrich:
+          homelab-whitelist.yaml: |
+            name: homelab/private-whitelist
+            description: "Whitelist LAN, WireGuard and pod CIDRs from log-based ban scenarios"
+            whitelist:
+              reason: "homelab private networks"
+              cidr:
+                - 192.168.1.0/24
+                - 10.8.0.0/24
+                - 10.42.0.0/16
+
+    lapi:
+      enabled: true
+      replicas: 1
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      persistentVolume:
+        data:
+          enabled: false
+        config:
+          enabled: false
+      envFrom:
+        - secretRef: { name: crowdsec-db }
+      env:
+        # CAPI opt-in/opt-out: "true" = local only (no signal sharing, no community blocklist).
+        # Set to "false" to opt in to the CrowdSec Community Blocklist.
+        - name: DISABLE_ONLINE_API
+          value: "true"
+        - name: BOUNCER_KEY_traefik
+          valueFrom:
+            secretKeyRef: { name: crowdsec-lapi, key: bouncer-key-traefik }
+      podSecurityContext:
+        seccompProfile: { type: RuntimeDefault }
+      securityContext:
+        allowPrivilegeEscalation: false
+        privileged: false
+        capabilities: { drop: [ALL] }
+      resources:
+        requests: { cpu: 25m, memory: 128Mi }
+        limits:   { memory: 256Mi }
+      metrics:
+        enabled: true
+
+    agent:
+      enabled: true
+      tolerations:
+        - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+      acquisition:
+        - namespace: kube-system
+          podName: traefik-*
+          program: traefik
+      env:
+        - name: COLLECTIONS
+          value: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors"
+      podSecurityContext:
+        seccompProfile: { type: RuntimeDefault }
+      securityContext:
+        allowPrivilegeEscalation: false
+        privileged: false
+        capabilities: { drop: [ALL], add: [DAC_READ_SEARCH] }
+      resources:
+        requests: { cpu: 25m, memory: 64Mi }
+        limits:   { memory: 192Mi }
+      metrics:
+        enabled: true
+
+    appsec:
+      enabled: true
+      replicas: 2
+      strategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxUnavailable: 1
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: { k8s-app: crowdsec, type: appsec }
+      env:
+        - name: COLLECTIONS
+          value: "crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/appsec-crs"
+      acquisitions:
+        - source: appsec
+          listen_addr: "0.0.0.0:7422"
+          path: /public/
+          appsec_config: homelab/appsec-public
+          labels:
+            type: appsec
+        - source: appsec
+          listen_addr: "0.0.0.0:7422"
+          path: /private/
+          appsec_config: homelab/appsec-private
+          labels:
+            type: appsec
+      configs:
+        appsec-public.yaml: |
+          name: homelab/appsec-public
+          default_remediation: bypass
+          outofband_rules:
+            - crowdsecurity/base-config
+            - crowdsecurity/vpatch-*
+            - crowdsecurity/generic-*
+            - crowdsecurity/crs
+          pre_eval:
+            - filter: >-
+                req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
+                || req.URL.Path startsWith "/remote.php/"
+                || req.URL.Path startsWith "/public.php/dav"
+                || req.URL.Path startsWith "/ocs/"
+                || req.URL.Path startsWith "/hosting/"
+                || req.URL.Path startsWith "/wopi/"
+                || req.URL.Path startsWith "/browser/"
+                || req.URL.Path startsWith "/cool/"
+                || req.URL.Path startsWith "/lool/"
+              apply:
+                - RemoveOutBandRuleByTag("OWASP_CRS")
+          on_match:
+            - filter: IsOutBand == true
+              apply:
+                - SendAlert()
+        appsec-private.yaml: |
+          name: homelab/appsec-private
+          default_remediation: bypass
+          outofband_rules:
+            - crowdsecurity/base-config
+            - crowdsecurity/vpatch-*
+          on_match:
+            - filter: IsOutBand == true
+              apply:
+                - SendAlert()
+      podSecurityContext:
+        seccompProfile: { type: RuntimeDefault }
+      securityContext:
+        allowPrivilegeEscalation: false
+        privileged: false
+        capabilities: { drop: [ALL] }
+      resources:
+        requests: { cpu: 50m, memory: 256Mi }
+        limits:   { memory: 768Mi }
+      metrics:
+        enabled: true

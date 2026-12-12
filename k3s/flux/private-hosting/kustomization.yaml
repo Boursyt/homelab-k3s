@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - kustomization-alerting-bots.yaml
   - kustomization-code-server.yaml
+  - kustomization-crowdsec-ui.yaml
   - kustomization-garage-ui.yaml
   - kustomization-gatus.yaml
   - kustomization-gitea.yaml

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - gitrepository-homelab.yaml
   - helmrepository-collabora.yaml
+  - helmrepository-crowdsec.yaml
   - helmrepository-csi-driver-nfs.yaml
   - helmrepository-gitea.yaml
   - helmrepository-gitlab.yaml

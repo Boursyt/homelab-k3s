@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment-crowdsec-ui.yaml
+  - ingress-crowdsec-ui.yaml
+  - networkpolicy-crowdsec-ui.yaml
+  - secret-crowdsec-ui.sops.yaml
+  - service-crowdsec-ui.yaml

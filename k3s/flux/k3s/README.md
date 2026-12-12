@@ -6,6 +6,7 @@ One Flux `Kustomization` per directory of `k3s/`.
 |---|---|
 | `kustomization-backup.yaml` | `k3s/backup`, after databases, nfs |
 | `kustomization-cert-manager.yaml` | `k3s/cert-manager` |
+| `kustomization-crowdsec.yaml` | `k3s/crowdsec`, after databases |
 | `kustomization-databases.yaml` | `k3s/databases` |
 | `kustomization-devices.yaml` | `k3s/devices` |
 | `kustomization-flux.yaml` | `k3s/flux` |

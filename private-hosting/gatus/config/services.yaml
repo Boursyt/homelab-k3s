@@ -121,3 +121,27 @@ endpoints:
     alerts: [{ type: ntfy }]
     conditions:
       - "[STATUS] == 200"
+  - name: CrowdSec LAPI
+    group: Services
+    extra-labels: { section: "Infrastructure", icon: "crowdsec", href: "https://grafana.lab.theoboursy.fr/d/homelab-crowdsec", order: "37" }
+    url: "http://crowdsec-service.crowdsec.svc.cluster.local:8080/health"
+    interval: 1m
+    alerts: [{ type: ntfy }]
+    conditions:
+      - "[STATUS] == 200"
+  - name: CrowdSec UI
+    group: Services
+    extra-labels: { section: "Infrastructure", icon: "crowdsec", href: "https://crowdsec.lab.theoboursy.fr", order: "38" }
+    url: "https://crowdsec.lab.theoboursy.fr/"
+    interval: 1m
+    alerts: [{ type: ntfy }]
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+  - name: CrowdSec AppSec
+    group: Services
+    url: "http://crowdsec-appsec-service.crowdsec.svc.cluster.local:6060/metrics"
+    interval: 1m
+    alerts: [{ type: ntfy }]
+    conditions:
+      - "[STATUS] == 200"
