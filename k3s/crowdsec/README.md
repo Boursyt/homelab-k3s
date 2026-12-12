@@ -19,6 +19,20 @@ CrowdSec LAPI, Traefik log agent and AppSec WAF (2 replicas). LAPI and AppSec ru
 - **Scheduling**: LAPI and AppSec run on `amd64` OptiPlex nodes only (`kubernetes.io/arch: amd64`). The `agent` DaemonSet runs multi-arch on all nodes so Traefik does not need an `amd64` `nodeSelector`.
 - **SecurityContext exceptions**: the upstream `crowdsecurity/crowdsec` image runs as root (uid 0) because `docker_start.sh` writes `/etc/crowdsec` and `/var/lib/crowdsec`; all pods drop `ALL` capabilities with `allowPrivilegeEscalation: false` and `RuntimeDefault` seccomp, and the agent adds `DAC_READ_SEARCH` to read `/var/log/pods` on the host.
 
+## Known log noise (checked 2026-12-12, harmless)
+
+| Message | Where | Why |
+|---|---|---|
+| `conflicting id … for rule !` (hundreds at start) | AppSec | CRS rule ids collide when the rule sets are loaded; startup only, upstream noise |
+| `no file matched pattern …/crs-plugins/*` | AppSec | no CRS plugin installed |
+| `grok 'IP_WORKAROUND' already registred` | all | hub parsers define the same patterns twice |
+| `local API is disabled because 'enable' is set to false`, `Exprhelpers loaded without database client` | agent, AppSec | they use the remote LAPI by design |
+| `No matching files for pattern /var/log/containers/traefik-*` | agents | only the nodes running Traefik have a file to tail |
+| `GeoLite2-City.mmdb`, `cloudflare_ips.txt`, `*_seo_bots.*` not found | LAPI | default hub items of the image whose data files are not downloaded; the LAPI has `DISABLE_AGENT=true` and parses no log |
+| `downloading https://hub-data.crowdsec.net/…` | AppSec, agents | hub data fetched at start (no CAPI, no signal sent) |
+
+Fixed instead of ignored: `cannot remove outband rule … when not in outband phase` (the CRS exclusion now only runs out-of-band), `default 'bypass' remediation` (now `allow`), symlink rotation warning (`poll_without_inotify`). Traefik: `aliasHeadersStrategy: delete`, explicit `encodedCharacters` (only `%00` is refused), version check disabled (Renovate follows releases).
+
 ## Manual prerequisite (NAS PostgreSQL)
 
 Create the `crowdsec` role and database on the private NAS Postgres before merging:

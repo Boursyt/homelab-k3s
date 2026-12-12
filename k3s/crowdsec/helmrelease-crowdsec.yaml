@@ -190,7 +190,7 @@ spec:
             - crowdsecurity/crs
           pre_eval:
             - filter: >-
-                req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
+                IsOutBand == true && (req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
                 || req.URL.Path startsWith "/remote.php/"
                 || req.URL.Path startsWith "/public.php/dav"
                 || req.URL.Path startsWith "/ocs/"
@@ -198,7 +198,7 @@ spec:
                 || req.URL.Path startsWith "/wopi/"
                 || req.URL.Path startsWith "/browser/"
                 || req.URL.Path startsWith "/cool/"
-                || req.URL.Path startsWith "/lool/"
+                || req.URL.Path startsWith "/lool/")
               apply:
                 - RemoveOutBandRuleByTag("OWASP_CRS")
           on_match:
