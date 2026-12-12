@@ -30,6 +30,8 @@ spec:
       spec:
         ipFamilyPolicy: PreferDualStack
     providers:
+      kubernetesCRD:
+        safeNaming: false
       kubernetesIngress:
         publishedService:
           enabled: true
