@@ -123,7 +123,7 @@ endpoints:
       - "[STATUS] == 200"
   - name: CrowdSec LAPI
     group: Services
-    extra-labels: { section: "Infrastructure", icon: "crowdsec", href: "https://grafana.lab.theoboursy.fr/explore", order: "37" }
+    extra-labels: { section: "Infrastructure", icon: "crowdsec", href: "https://grafana.lab.theoboursy.fr/d/homelab-crowdsec", order: "37" }
     url: "http://crowdsec-service.crowdsec.svc.cluster.local:8080/health"
     interval: 1m
     alerts: [{ type: ntfy }]
