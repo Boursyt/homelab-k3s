@@ -27,20 +27,32 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: garage-ui
-          image: khairul169/garage-webui:1.1.0
+          image: noooste/garage-ui:v0.15.0
           env:
-            - { name: API_BASE_URL, value: "http://192.168.1.210:3903" }
-            - { name: S3_ENDPOINT_URL, value: "http://192.168.1.210:3900" }
-            - { name: S3_REGION, value: garage }
-            - { name: API_ADMIN_KEY, valueFrom: { secretKeyRef: { name: garage-ui, key: admin-token } } }
-            - { name: AUTH_USER_PASS, valueFrom: { secretKeyRef: { name: garage-ui, key: auth-user-pass } } }
+            - { name: GARAGE_UI_SERVER_ENVIRONMENT, value: production }
+            - { name: GARAGE_UI_SERVER_DOMAIN, value: s3.lab.theoboursy.fr }
+            - { name: GARAGE_UI_SERVER_PROTOCOL, value: https }
+            - { name: GARAGE_UI_SERVER_ROOT_URL, value: "https://s3.lab.theoboursy.fr" }
+            - { name: GARAGE_UI_GARAGE_ENDPOINT, value: "http://192.168.1.210:3900" }
+            - { name: GARAGE_UI_GARAGE_REGION, value: garage }
+            - { name: GARAGE_UI_GARAGE_ADMIN_ENDPOINT, value: "http://192.168.1.210:3903" }
+            - { name: GARAGE_UI_GARAGE_ADMIN_TOKEN, valueFrom: { secretKeyRef: { name: garage-ui, key: admin-token } } }
+            - { name: GARAGE_UI_AUTH_ADMIN_ENABLED, value: "true" }
+            - { name: GARAGE_UI_AUTH_ADMIN_USERNAME, value: hypto }
+            - { name: GARAGE_UI_AUTH_ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: garage-ui, key: admin-password } } }
+            - { name: GARAGE_UI_AUTH_JWT_PRIVATE_KEY, valueFrom: { secretKeyRef: { name: garage-ui, key: jwt-private-key } } }
+            - { name: GARAGE_UI_AUTH_JWT_PRIVATE_KEY_PATH, value: "" }
+            - { name: GARAGE_UI_AUTH_OIDC_COOKIE_SECURE, value: "true" }
+            - { name: GARAGE_UI_LOGGING_FORMAT, value: json }
           ports:
-            - { name: http, containerPort: 3909 }
+            - { name: http, containerPort: 8080 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
           readinessProbe:
-            httpGet: { path: /, port: http }
+            httpGet: { path: /health, port: http }
             periodSeconds: 15
           livenessProbe:
-            httpGet: { path: /, port: http }
+            httpGet: { path: /health, port: http }
             periodSeconds: 30
             failureThreshold: 5
           securityContext:
@@ -48,5 +60,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
           resources:
-            requests: { cpu: 10m, memory: 32Mi }
-            limits:   { memory: 128Mi }
+            requests: { cpu: 10m, memory: 64Mi }
+            limits:   { memory: 256Mi }
+      volumes:
+        - { name: tmp, emptyDir: { sizeLimit: 64Mi } }
