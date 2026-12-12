@@ -17,7 +17,7 @@ spec:
       httpTimeoutSeconds: 2
       crowdsecAppsecEnabled: true
       crowdsecAppsecScheme: http
-      crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+      crowdsecAppsecHost: crowdsec-appsec-private.crowdsec.svc.cluster.local:7423
       crowdsecAppsecPath: /private/
       crowdsecAppsecKeyFile: /etc/traefik/crowdsec/lapi-key
       crowdsecAppsecFailureBlock: false
