@@ -115,12 +115,43 @@ spec:
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
+    global:
+      checkNewVersion: false
+      aliasHeadersStrategy: delete
     # routers without an explicit entrypoint (all private Ingresses) only get web/websecure;
     # websecure-pub (VIP:8443, target of the public reverse proxy) only has the public routers
     ports:
+      traefik:
+        http:
+          encodedCharacters:
+            allowEncodedSlash: true
+            allowEncodedBackSlash: true
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: true
+            allowEncodedPercent: true
+            allowEncodedQuestionMark: true
+            allowEncodedHash: true
+      metrics:
+        http:
+          encodedCharacters:
+            allowEncodedSlash: true
+            allowEncodedBackSlash: true
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: true
+            allowEncodedPercent: true
+            allowEncodedQuestionMark: true
+            allowEncodedHash: true
       web:
         asDefault: true
         http:
+          encodedCharacters:
+            allowEncodedSlash: true
+            allowEncodedBackSlash: true
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: true
+            allowEncodedPercent: true
+            allowEncodedQuestionMark: true
+            allowEncodedHash: true
           redirections:
             entryPoint:
               to: websecure
@@ -129,6 +160,14 @@ spec:
       websecure:
         asDefault: true
         http:
+          encodedCharacters:
+            allowEncodedSlash: true
+            allowEncodedBackSlash: true
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: true
+            allowEncodedPercent: true
+            allowEncodedQuestionMark: true
+            allowEncodedHash: true
           tls:
             enabled: true
           middlewares:
@@ -142,6 +181,14 @@ spec:
         proxyProtocol:
           trustedIPs: [10.42.0.0/16]
         http:
+          encodedCharacters:
+            allowEncodedSlash: true
+            allowEncodedBackSlash: true
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: true
+            allowEncodedPercent: true
+            allowEncodedQuestionMark: true
+            allowEncodedHash: true
           tls:
             enabled: true
           middlewares:
