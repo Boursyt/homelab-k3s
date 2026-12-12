@@ -12,11 +12,26 @@ CrowdSec LAPI, Traefik log agent and AppSec WAF (2 replicas). LAPI and AppSec ru
 
 ## Design notes
 
-- **Detection mode first**: both AppSec profiles (`homelab/appsec-public` and `homelab/appsec-private`) evaluate rules out-of-band (`default_remediation: bypass`, `outofband_rules` only). Public LAPI bans apply only on `websecure-pub` (`crowdsec-pub`). Private traffic (`crowdsec-priv`) uses `crowdsecMode: appsec` so LAN/VPN IPs are never banned by the bouncer; `192.168.1.0/24`, `10.8.0.0/24` and `10.42.0.0/16` are also whitelisted in LAPI `profiles.yaml`, `capi_whitelists.yaml` and `s02-enrich`.
+- **Detection mode first**: both AppSec profiles (`homelab/appsec-public` and `homelab/appsec-private`) evaluate rules out-of-band (`default_remediation: allow`, `outofband_rules` only). Public LAPI bans apply only on `websecure-pub` (`crowdsec-pub`). Private traffic (`crowdsec-priv`) uses `crowdsecMode: appsec` so LAN/VPN IPs are never banned by the bouncer; `192.168.1.0/24`, `10.8.0.0/24` and `10.42.0.0/16` are also whitelisted in LAPI `profiles.yaml`, `capi_whitelists.yaml` and `s02-enrich`.
 - **Vendored Traefik plugin**: `k3s/traefik/configmap-crowdsec-plugin.yaml` ships `crowdsec-bouncer-traefik-plugin` v1.8.4 and is unpacked at boot by `busybox:1.38` (already used by `homeassistant`, `zigbee2mqtt`, `nextcloud`; Traefik itself is `FROM scratch`). Traefik memory limit is `512Mi` (Yaegi + 1 MiB body buffering) and AppSec is `768Mi` (OWASP CRS).
+- **Agent log tailing**: Traefik logs are tailed through the `/var/log/containers` symlinks with `poll_without_inotify: true`, otherwise log rotation (5Mi, kubelet) silently stops the parsing until the agent restarts. Unknown AppSec actions and LAPI decision types are ignored (`remediationFallback: ignore`), never turned into a ban.
 - **CAPI (Community API)**: disabled by default (`DISABLE_ONLINE_API: "true"` in `lapi.env`). No attack signals are shared with CrowdSec, and the CrowdSec Community Blocklist is not pulled. Set `DISABLE_ONLINE_API: "false"` to opt in.
 - **Scheduling**: LAPI and AppSec run on `amd64` OptiPlex nodes only (`kubernetes.io/arch: amd64`). The `agent` DaemonSet runs multi-arch on all nodes so Traefik does not need an `amd64` `nodeSelector`.
 - **SecurityContext exceptions**: the upstream `crowdsecurity/crowdsec` image runs as root (uid 0) because `docker_start.sh` writes `/etc/crowdsec` and `/var/lib/crowdsec`; all pods drop `ALL` capabilities with `allowPrivilegeEscalation: false` and `RuntimeDefault` seccomp, and the agent adds `DAC_READ_SEARCH` to read `/var/log/pods` on the host.
+
+## Known log noise (checked 2026-12-12, harmless)
+
+| Message | Where | Why |
+|---|---|---|
+| `conflicting id … for rule !` (hundreds at start) | AppSec | CRS rule ids collide when the rule sets are loaded; startup only, upstream noise |
+| `no file matched pattern …/crs-plugins/*` | AppSec | no CRS plugin installed |
+| `grok 'IP_WORKAROUND' already registred` | all | hub parsers define the same patterns twice |
+| `local API is disabled because 'enable' is set to false`, `Exprhelpers loaded without database client` | agent, AppSec | they use the remote LAPI by design |
+| `No matching files for pattern /var/log/containers/traefik-*` | agents | only the nodes running Traefik have a file to tail |
+| `GeoLite2-City.mmdb`, `cloudflare_ips.txt`, `*_seo_bots.*` not found | LAPI | default hub items of the image whose data files are not downloaded; the LAPI has `DISABLE_AGENT=true` and parses no log |
+| `downloading https://hub-data.crowdsec.net/…` | AppSec, agents | hub data fetched at start (no CAPI, no signal sent) |
+
+Fixed instead of ignored: `cannot remove outband rule … when not in outband phase` (the CRS exclusion now only runs out-of-band), `default 'bypass' remediation` (now `allow`), symlink rotation warning (`poll_without_inotify`). Traefik: `aliasHeadersStrategy: delete`, explicit `encodedCharacters` (only `%00` is refused), version check disabled (Renovate follows releases).
 
 ## Manual prerequisite (NAS PostgreSQL)
 

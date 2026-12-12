@@ -129,6 +129,7 @@ spec:
       acquisition:
         - namespace: kube-system
           podName: traefik-*
+          poll_without_inotify: true
           program: traefik
       env:
         - name: COLLECTIONS
@@ -181,7 +182,7 @@ spec:
       configs:
         appsec-public.yaml: |
           name: homelab/appsec-public
-          default_remediation: bypass
+          default_remediation: allow
           outofband_rules:
             - crowdsecurity/base-config
             - crowdsecurity/vpatch-*
@@ -189,7 +190,7 @@ spec:
             - crowdsecurity/crs
           pre_eval:
             - filter: >-
-                req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
+                IsOutBand == true && (req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
                 || req.URL.Path startsWith "/remote.php/"
                 || req.URL.Path startsWith "/public.php/dav"
                 || req.URL.Path startsWith "/ocs/"
@@ -197,7 +198,7 @@ spec:
                 || req.URL.Path startsWith "/wopi/"
                 || req.URL.Path startsWith "/browser/"
                 || req.URL.Path startsWith "/cool/"
-                || req.URL.Path startsWith "/lool/"
+                || req.URL.Path startsWith "/lool/")
               apply:
                 - RemoveOutBandRuleByTag("OWASP_CRS")
           on_match:
@@ -206,7 +207,7 @@ spec:
                 - SendAlert()
         appsec-private.yaml: |
           name: homelab/appsec-private
-          default_remediation: bypass
+          default_remediation: allow
           outofband_rules:
             - crowdsecurity/base-config
             - crowdsecurity/vpatch-*
