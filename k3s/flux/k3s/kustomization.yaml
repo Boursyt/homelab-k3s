@@ -8,6 +8,7 @@ resources:
   - kustomization-devices.yaml
   - kustomization-flux.yaml
   - kustomization-grafana.yaml
+  - kustomization-hardware.yaml
   - kustomization-kube-vip.yaml
   - kustomization-metrics.yaml
   - kustomization-nfs.yaml

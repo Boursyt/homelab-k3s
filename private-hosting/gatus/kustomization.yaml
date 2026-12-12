@@ -9,6 +9,7 @@ resources:
   - secret-gatus-ntfy.sops.yaml
   - service-gatus.yaml
   - serviceaccount-gatus.yaml
+  - vmstaticscrape-gatus.yaml
 configMapGenerator:
   - name: gatus-config
     files:

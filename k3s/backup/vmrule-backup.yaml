@@ -1,0 +1,15 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: backup
+  namespace: monitoring
+spec:
+  groups:
+    - name: backups
+      rules:
+        - alert: BackupStale
+          expr: time() - kube_cronjob_status_last_successful_time{cronjob=~"pg-dump|restic|garage-backup|gitlab-toolbox-backup"} > 93600
+          for: 10m
+          labels: { topic: backups, severity: critical }
+          annotations:
+            summary: "Backup {{ $labels.cronjob }} has no success for more than 26 h"

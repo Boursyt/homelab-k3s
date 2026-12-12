@@ -17,3 +17,4 @@ The cluster platform: what every hosted service relies on.
 | `backup/` | Postgres dumps and restic backups |
 | `metrics/` | metrics collection into VictoriaMetrics |
 | `grafana/` | dashboards |
+| `hardware/` | SMART, UPS and NAS Docker metrics, speedtest, their alerts and dashboards, Zigbee plugs power dashboard |

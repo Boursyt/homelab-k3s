@@ -16,3 +16,4 @@ spec:
     - { name: traefik }
     - { name: databases }
     - { name: nfs }
+    - { name: metrics }

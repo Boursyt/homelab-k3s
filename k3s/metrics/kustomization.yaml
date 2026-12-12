@@ -3,8 +3,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - configmap-vmauth-public.yaml
-  - cronjob-speedtest.yaml
-  - daemonset-smartctl-exporter.yaml
   - deployment-vmauth-public.yaml
   - endpointslice-victoriametrics-nas.yaml
   - endpointslice-victorialogs-nas.yaml
@@ -22,25 +20,40 @@ resources:
   - service-vmauth-public.yaml
   - vmagent-vmagent.yaml
   - vmalert-vmalert.yaml
-  - vmpodscrape-crowdsec.yaml
-  - vmpodscrape-smartctl-exporter.yaml
   - vmrule-apps.yaml
-  - vmrule-crowdsec.yaml
   - vmrule-homelab.yaml
   - vmrule-platform.yaml
-  - vmservicescrape-cert-manager.yaml
   - vmstaticscrape-etcd.yaml
-  - vmstaticscrape-nut-nas.yaml
-  - vmstaticscrape-smartctl-nas.yaml
   - vmnodescrape-kubelet-cadvisor.yaml
   - vmnodescrape-kubelet-probes.yaml
   - vmnodescrape-kubelet.yaml
   - vmpodscrape-flux.yaml
-  - vmstaticscrape-cadvisor-nas.yaml
-  - vmstaticscrape-doco-cd-nas.yaml
-  - vmstaticscrape-gatus-public.yaml
-  - vmstaticscrape-gatus.yaml
-  - vmstaticscrape-homeassistant.yaml
   - vmstaticscrape-node-exporter.yaml
-  - vmstaticscrape-pgbouncer-nas.yaml
-  - vmstaticscrape-postgres-nas.yaml
+configMapGenerator:
+  - name: dashboard-etcd
+    namespace: monitoring
+    files: [etcd.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab
+  - name: dashboard-flux-cluster
+    namespace: monitoring
+    files: [flux-cluster.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab
+  - name: dashboard-flux-control-plane
+    namespace: monitoring
+    files: [flux-control-plane.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab

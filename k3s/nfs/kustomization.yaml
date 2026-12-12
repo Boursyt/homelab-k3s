@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - helmrelease-csi-driver-nfs.yaml
   - storageclass-nfs-ssd.yaml
+  - vmrule-nfs.yaml

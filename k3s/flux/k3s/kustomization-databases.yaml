@@ -6,6 +6,8 @@ metadata:
 spec:
   path: ./k3s/databases
   sourceRef: { kind: GitRepository, name: homelab }
+  dependsOn:
+    - { name: metrics }
   interval: 10m
   retryInterval: 2m
   timeout: 5m

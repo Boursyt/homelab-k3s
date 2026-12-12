@@ -10,3 +10,16 @@ resources:
   - service-postgres-public.yaml
   - secret-kibisis-postgres-admin.sops.yaml
   - secret-postgres-public-admin.sops.yaml
+  - vmstaticscrape-postgres-nas.yaml
+  - vmstaticscrape-pgbouncer-nas.yaml
+  - vmrule-databases.yaml
+configMapGenerator:
+  - name: dashboard-postgres
+    namespace: monitoring
+    files: [postgres.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab

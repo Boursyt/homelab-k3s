@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cronjob-speedtest.yaml
+  - daemonset-smartctl-exporter.yaml
+  - vmpodscrape-smartctl-exporter.yaml
+  - vmrule-hardware.yaml
+  - vmstaticscrape-cadvisor-nas.yaml
+  - vmstaticscrape-doco-cd-nas.yaml
+  - vmstaticscrape-nut-nas.yaml
+  - vmstaticscrape-smartctl-nas.yaml
+configMapGenerator:
+  - name: dashboard-ups
+    namespace: monitoring
+    files: [ups.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab
+  - name: dashboard-nas-docker
+    namespace: monitoring
+    files: [nas-docker.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab
+  - name: dashboard-plugs
+    namespace: monitoring
+    files: [plugs.json]
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab

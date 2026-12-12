@@ -18,3 +18,4 @@ resources:
   - secret-postgres-public-admin.sops.yaml
   - secret-restic.sops.yaml
   - secret-victoriametrics-auth.sops.yaml
+  - vmrule-backup.yaml

@@ -14,3 +14,4 @@ spec:
   dependsOn:
     - { name: databases }
     - { name: nfs }
+    - { name: metrics }

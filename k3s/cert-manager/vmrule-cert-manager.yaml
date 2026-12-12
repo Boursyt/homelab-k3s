@@ -1,0 +1,23 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cert-manager
+  namespace: monitoring
+spec:
+  groups:
+    - name: certificates
+      rules:
+        - alert: CertificateExpiringSoon
+          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+          for: 1h
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/u6M5igpWk/cert-manager?var-Namespace={{ $labels.namespace }}&var-Certificate={{ $labels.name }}"
+        - alert: CertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 15m
+          labels: { topic: infra, severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/u6M5igpWk/cert-manager?var-Namespace={{ $labels.namespace }}&var-Certificate={{ $labels.name }}"

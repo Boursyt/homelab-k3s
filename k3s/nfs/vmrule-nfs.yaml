@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: nfs
+  namespace: monitoring
+spec:
+  groups:
+    - name: storage
+      rules:
+        - alert: DiskAlmostFull
+          expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs|vfat",mountpoint!~"/var/lib/.*|/run.*"} / node_filesystem_size_bytes < 0.10
+          for: 15m
+          labels: { topic: storage, severity: warning }
+          annotations:
+            summary: "{{ $labels.instance }} {{ $labels.mountpoint }} has less than 10% free"
+            dashboard: "https://grafana.lab.theoboursy.fr/d/rYdddlPWk/node-exporter-full?var-job=node-exporter&var-node={{ $labels.instance }}"

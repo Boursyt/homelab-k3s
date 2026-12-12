@@ -10,3 +10,5 @@ resources:
   - secret-clouddns-key.sops.yaml
   - tlsoption-default.yaml
   - tlsstore-default.yaml
+  - vmservicescrape-cert-manager.yaml
+  - vmrule-cert-manager.yaml

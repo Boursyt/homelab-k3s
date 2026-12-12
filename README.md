@@ -32,7 +32,8 @@ Gitea (`gitea.lab`) is kept as a backup mirror.
 
 - own apps: plain Kustomize directories, one object per file named `<kind>-<name>.yaml`
 - third-party software: a Flux `HelmRelease` (`helmrelease-*.yaml`, chart version pinned, values inline) in its directory
-- every directory has a README describing its files
+- an app owns everything about itself in its directory: Ingress, `VMServiceScrape` / `VMRule`, Grafana dashboard (a `configMapGenerator` with `namespace: monitoring`). A README only where it explains something (why, pitfalls, procedure), never a table that repeats `ls`
+- new app: `.helpers/new-app.sh` (local) generates the directory, Flux Kustomization and Gatus check; CI `repo-checks` catches a forgotten file
 
 ## Rebuild from scratch
 
