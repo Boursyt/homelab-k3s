@@ -56,12 +56,48 @@ spec:
           honorLabels: true
     resources:
       requests: { cpu: 50m, memory: 192Mi }
-      limits:   { memory: 384Mi }
+      limits:   { memory: 512Mi }
     deployment:
       replicas: 2
       podAnnotations:
         prometheus.io/port: "8082"
         prometheus.io/scrape: "true"
+      additionalVolumes:
+        - name: crowdsec-plugin-archive
+          configMap: { name: crowdsec-plugin }
+        - name: crowdsec-plugin
+          emptyDir: {}
+        - name: crowdsec-lapi-key
+          secret: { secretName: traefik-crowdsec }
+      initContainers:
+        - name: unpack-crowdsec-plugin
+          image: busybox:1.38
+          command:
+            - sh
+            - -c
+            - mkdir -p /plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin && tar -xzf /archive/plugin.tar.gz -C /plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          volumeMounts:
+            - { name: crowdsec-plugin-archive, mountPath: /archive, readOnly: true }
+            - { name: crowdsec-plugin, mountPath: /plugins-local }
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { memory: 32Mi }
+    additionalVolumeMounts:
+      - { name: crowdsec-lapi-key, mountPath: /etc/traefik/crowdsec, readOnly: true }
+    experimental:
+      localPlugins:
+        crowdsec:
+          type: localPath
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          volumeName: crowdsec-plugin
+          mountPath: /plugins-local
     affinity:
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
@@ -95,6 +131,8 @@ spec:
         http:
           tls:
             enabled: true
+          middlewares:
+            - kube-system-crowdsec-priv@kubernetescrd
       websecure-pub:
         port: 8444
         exposedPort: 8443
@@ -106,3 +144,5 @@ spec:
         http:
           tls:
             enabled: true
+          middlewares:
+            - kube-system-crowdsec-pub@kubernetescrd

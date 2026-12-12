@@ -9,22 +9,17 @@ CrowdSec LAPI, Traefik log agent and AppSec WAF (2 replicas). LAPI and AppSec ru
 | `secret-crowdsec-db.sops.yaml` | NAS PostgreSQL password (`DB_PASSWORD`), encrypted with SOPS |
 | `secret-crowdsec-lapi.sops.yaml` | `csLapiSecret`, `registrationToken` and Traefik bouncer key (`bouncer-key-traefik`), encrypted with SOPS |
 
-## Rollout phases
-
-- **Phase A (CrowdSec only, no Traefik changes)**: deploy LAPI + agent + AppSec, VictoriaMetrics scrape/alerts, Gatus checks. Verify Postgres connection, live `/metrics` series (`cs_lapi_bouncer_requests_total`, `cs_appsec_outofband_dropped_total`, `cs_active_decisions`) and AppSec memory (`kubectl top pod -n crowdsec` against `768Mi` limit with CRS).
-- **Phase B (Traefik plugin unattached)**: ship vendored `crowdsec-bouncer-traefik-plugin` (`ConfigMap` unpacked by `busybox:1.38` — already used by `homeassistant`, `zigbee2mqtt`, `nextcloud`; Traefik itself is `FROM scratch`), raise Traefik memory limit to `512Mi` (Yaegi + 1 MiB body buffering), define `crowdsec-pub` / `crowdsec-priv` middlewares without attaching to entrypoints, and test on one public router first.
-- **Phase C (attach entrypoints)**: attach `crowdsec-pub` to `websecure-pub` and run public tests, then attach `crowdsec-priv` to `websecure` and run private tests.
-
 ## Design notes
 
 - **Detection mode first**: both AppSec profiles (`homelab/appsec-public` and `homelab/appsec-private`) evaluate rules out-of-band (`default_remediation: bypass`, `outofband_rules` only). Public LAPI bans apply only on `websecure-pub` (`crowdsec-pub`). Private traffic (`crowdsec-priv`) uses `crowdsecMode: appsec` so LAN/VPN IPs are never banned by the bouncer; `192.168.1.0/24`, `10.8.0.0/24` and `10.42.0.0/16` are also whitelisted in LAPI `profiles.yaml`, `capi_whitelists.yaml` and `s02-enrich`.
+- **Vendored Traefik plugin**: `k3s/traefik/configmap-crowdsec-plugin.yaml` ships `crowdsec-bouncer-traefik-plugin` v1.8.4 and is unpacked at boot by `busybox:1.38` (already used by `homeassistant`, `zigbee2mqtt`, `nextcloud`; Traefik itself is `FROM scratch`). Traefik memory limit is `512Mi` (Yaegi + 1 MiB body buffering) and AppSec is `768Mi` (OWASP CRS).
 - **CAPI (Community API)**: disabled by default (`DISABLE_ONLINE_API: "true"` in `lapi.env`). No attack signals are shared with CrowdSec, and the CrowdSec Community Blocklist is not pulled. Set `DISABLE_ONLINE_API: "false"` to opt in.
 - **Scheduling**: LAPI and AppSec run on `amd64` OptiPlex nodes only (`kubernetes.io/arch: amd64`). The `agent` DaemonSet runs multi-arch on all nodes so Traefik does not need an `amd64` `nodeSelector`.
 - **SecurityContext exceptions**: the upstream `crowdsecurity/crowdsec` image runs as root (uid 0) because `docker_start.sh` writes `/etc/crowdsec` and `/var/lib/crowdsec`; all pods drop `ALL` capabilities with `allowPrivilegeEscalation: false` and `RuntimeDefault` seccomp, and the agent adds `DAC_READ_SEARCH` to read `/var/log/pods` on the host.
 
 ## Manual prerequisite (NAS PostgreSQL)
 
-Create the `crowdsec` role and database on the private NAS Postgres before merging Phase A:
+Create the `crowdsec` role and database on the private NAS Postgres before merging:
 
 ```sql
 CREATE ROLE crowdsec LOGIN PASSWORD '<DB_PASSWORD>';
@@ -36,11 +31,10 @@ REVOKE ALL ON DATABASE crowdsec FROM PUBLIC;
 
 1. Render & schema check: `.gitlab/scripts/validate.sh`, `kubeconform`, `helm template` duplicate-env check, `kubectl apply --server-side --dry-run=server`.
 2. Throwaway Traefik test (separate namespace, vendored plugin ConfigMap + initContainer + real `kubernetescrd` provider + `@kubernetescrd` entrypoint middlewares): verify plugin loads offline without reaching `plugins.traefik.io`, fails open (`200 OK`) when LAPI/AppSec are unreachable, and skips excluded hosts.
-3. Post-Phase A live verification:
-   - `kubectl get pods -n crowdsec` and `kubectl top pod -n crowdsec` (check AppSec memory with CRS against `768Mi`).
+3. Post-merge live verification:
+   - `kubectl get pods -n crowdsec` and `kubectl top pod -n crowdsec` (check AppSec memory with CRS against `768Mi`) and `kubectl top pod -n kube-system -l app.kubernetes.io/name=traefik` (against `512Mi`).
    - `kubectl exec -n crowdsec deploy/crowdsec-lapi -- wget -qO- http://127.0.0.1:6060/metrics | grep -E '^cs_(lapi_bouncer|active_decisions)'`
    - `kubectl exec -n crowdsec deploy/crowdsec-appsec -- wget -qO- http://127.0.0.1:6060/metrics | grep -E '^cs_appsec_'`
-4. Post-Phase B/C live tests:
    - Nextcloud login, upload and download (`cloud.lab.pub`).
    - Collabora document edit (`office.lab.pub`).
    - `git push` to `git.lab` and `docker push` to `registry.lab`.
