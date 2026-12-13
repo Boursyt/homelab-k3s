@@ -149,6 +149,24 @@ spec:
     appsec:
       enabled: true
       replicas: 2
+      scenarios:
+        homelab-appsec-block-ban.yaml: |
+          type: trigger
+          format: 3.0
+          name: homelab/appsec-block-ban
+          description: "Ban an IP at the first request blocked by an AppSec in-band rule"
+          filter: "evt.Meta.log_type == 'appsec-block' && evt.Meta.rule_name not startsWith 'native_rule'"
+          groupby: evt.Meta.source_ip
+          blackhole: 1m
+          labels:
+            service: http
+            confidence: 3
+            spoofable: 0
+            classification:
+              - attack.T1190
+            label: "Blocked by CrowdSec AppSec"
+            behavior: "http:exploit"
+            remediation: true
       strategy:
         type: RollingUpdate
         rollingUpdate:
@@ -185,11 +203,16 @@ spec:
           default_remediation: ban
           inband_rules:
             - crowdsecurity/vpatch-*
-          outofband_rules:
-            - crowdsecurity/base-config
             - crowdsecurity/generic-*
             - crowdsecurity/crs
+          outofband_rules:
+            - crowdsecurity/base-config
+            - crowdsecurity/crs
           pre_eval:
+            - filter: >-
+                IsInBand == true && (req.Host startsWith "cloud.lab.pub" || req.Host startsWith "office.lab.pub")
+              apply:
+                - RemoveInBandRuleByTag("OWASP_CRS")
             - filter: >-
                 IsOutBand == true && (req.Method in ["PROPFIND", "MKCOL", "MOVE", "LOCK", "UNLOCK", "REPORT", "PROPPATCH", "COPY"]
                 || req.URL.Path startsWith "/remote.php/"
