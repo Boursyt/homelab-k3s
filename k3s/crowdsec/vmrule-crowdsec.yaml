@@ -32,7 +32,7 @@ spec:
             dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-crowdsec"
             runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
         - alert: CrowdSecBouncerStale
-          expr: rate(cs_lapi_bouncer_requests_total{bouncer="traefik"}[10m]) == 0
+          expr: sum(rate(cs_lapi_bouncer_requests_total{bouncer=~"traefik.*",route="/v1/decisions/stream"}[10m])) == 0
           for: 5m
           labels: { topic: infra, severity: warning }
           annotations:
