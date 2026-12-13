@@ -155,7 +155,7 @@ spec:
           format: 3.0
           name: homelab/appsec-block-ban
           description: "Ban an IP at the first request blocked by an AppSec in-band rule"
-          filter: "evt.Meta.log_type == 'appsec-block' && evt.Meta.rule_name not startsWith 'native_rule'"
+          filter: "evt.Meta.log_type == 'appsec-block'"
           groupby: evt.Meta.source_ip
           blackhole: 1m
           labels:

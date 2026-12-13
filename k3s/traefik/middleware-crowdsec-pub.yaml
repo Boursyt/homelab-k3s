@@ -13,7 +13,7 @@ spec:
       crowdsecLapiScheme: http
       crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
       crowdsecLapiKeyFile: /etc/traefik/crowdsec/lapi-key
-      updateIntervalSeconds: 60
+      updateIntervalSeconds: 15
       updateMaxFailure: -1
       streamStartupBlock: false
       httpTimeoutSeconds: 2
