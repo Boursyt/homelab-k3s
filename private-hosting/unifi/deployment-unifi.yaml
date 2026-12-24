@@ -19,7 +19,7 @@ spec:
       containers:
         # linuxserver image: the init runs as root, the application as PUID 1000 (the uid allowed on the NFS share)
         - name: unifi
-          image: lscr.io/linuxserver/unifi-network-application:10.6.109
+          image: lscr.io/linuxserver/unifi-network-application:10.6.111
           env:
             - { name: TZ, value: Europe/Paris }
             - { name: PUID, value: "1000" }
