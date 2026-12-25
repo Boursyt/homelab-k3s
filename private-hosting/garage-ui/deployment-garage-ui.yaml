@@ -27,7 +27,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: garage-ui
-          image: noooste/garage-ui:v0.15.0
+          image: noooste/garage-ui:v0.15.1
           env:
             - { name: GARAGE_UI_SERVER_ENVIRONMENT, value: production }
             - { name: GARAGE_UI_SERVER_DOMAIN, value: s3.lab.theoboursy.fr }
