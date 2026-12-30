@@ -21,7 +21,7 @@ spec:
     # k3s defaults, kept as they were
     image:
       repository: rancher/mirrored-library-traefik
-      tag: 3.8.1
+      tag: 3.8.3
     priorityClassName: system-cluster-critical
     tolerations:
       - { key: CriticalAddonsOnly, operator: Exists }
