@@ -1,6 +1,6 @@
 renovate:
   stage: renovate
-  image: { name: "ghcr.io/renovatebot/renovate:45.60.0", entrypoint: [""] }
+  image: { name: "ghcr.io/renovatebot/renovate:45.60.4", entrypoint: [""] }
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   variables:
