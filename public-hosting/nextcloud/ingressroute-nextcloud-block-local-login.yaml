@@ -1,0 +1,35 @@
+# block local password login and Basic Auth as admin on the public entrypoint;
+# users.lab and Collabora reach the Service directly inside the cluster
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: nextcloud-block-local-login
+  namespace: nextcloud
+spec:
+  entryPoints:
+    - websecure-pub
+  routes:
+    - kind: Rule
+      priority: 100
+      match: Host(`cloud.lab.pub.theoboursy.fr`) && PathRegexp(`(?i)^/+(index\.php/+)?login(/.*)?$`) && QueryRegexp(`direct`, `.*`)
+      middlewares:
+        - name: deny-all
+      services:
+        - name: nextcloud
+          port: http
+    - kind: Rule
+      priority: 100
+      match: Host(`cloud.lab.pub.theoboursy.fr`) && Method(`POST`) && PathRegexp(`(?i)^/+(index\.php/+)?login/?$`)
+      middlewares:
+        - name: deny-all
+      services:
+        - name: nextcloud
+          port: http
+    - kind: Rule
+      priority: 100
+      match: Host(`cloud.lab.pub.theoboursy.fr`) && HeaderRegexp(`Authorization`, `^[Bb][Aa][Ss][Ii][Cc]\s+[YQ][WU]R[tN][aS][WU]46`)
+      middlewares:
+        - name: deny-all
+      services:
+        - name: nextcloud
+          port: http
