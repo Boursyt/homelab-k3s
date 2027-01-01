@@ -46,6 +46,9 @@ spec:
           host: postgres.databases.svc.cluster.local
           port: 5432
           sslmode: require
+          flush:
+            max_age: 90d
+            max_items: 50000
       agent_config.yaml.local: |
         common:
           log_media: stdout
@@ -65,18 +68,28 @@ spec:
       profiles.yaml: |
         name: default_ip_remediation
         filters:
-          - Alert.Remediation == true && Alert.GetScope() == "Ip" && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
+          - Alert.Remediation == true && Alert.GetScope() == "Ip" && GetActiveDecisionsCount(Alert.GetValue()) == 0 && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
         decisions:
           - type: ban
             duration: 4h
+        duration_expr: >-
+          GetDecisionsCount(Alert.GetValue()) >= 4 ? "87600h" :
+          GetDecisionsCount(Alert.GetValue()) == 3 ? "168h" :
+          GetDecisionsCount(Alert.GetValue()) == 2 ? "72h" :
+          GetDecisionsCount(Alert.GetValue()) == 1 ? "24h" : "4h"
         on_success: break
         ---
         name: default_range_remediation
         filters:
-          - Alert.Remediation == true && Alert.GetScope() == "Range" && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
+          - Alert.Remediation == true && Alert.GetScope() == "Range" && GetActiveDecisionsCount(Alert.GetValue()) == 0 && !IpInRange(Alert.GetValue(), "192.168.1.0/24") && !IpInRange(Alert.GetValue(), "10.8.0.0/24") && !IpInRange(Alert.GetValue(), "10.42.0.0/16")
         decisions:
           - type: ban
             duration: 4h
+        duration_expr: >-
+          GetDecisionsCount(Alert.GetValue()) >= 4 ? "87600h" :
+          GetDecisionsCount(Alert.GetValue()) == 3 ? "168h" :
+          GetDecisionsCount(Alert.GetValue()) == 2 ? "72h" :
+          GetDecisionsCount(Alert.GetValue()) == 1 ? "24h" : "4h"
         on_success: break
       parsers:
         s02-enrich:
