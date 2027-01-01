@@ -47,10 +47,3 @@ spec:
             summary: "CrowdSec AppSec dropped out-of-band requests (queue full)"
             dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-crowdsec"
             runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
-        - alert: CrowdSecBanDecision
-          expr: sum(cs_active_decisions{action="ban"}) > 0
-          labels: { topic: infra, severity: warning }
-          annotations:
-            summary: "CrowdSec has {{ $value }} active ban decision(s)"
-            dashboard: "https://grafana.lab.theoboursy.fr/d/homelab-crowdsec"
-            runbook: "https://git.lab.theoboursy.fr/boursyt/homelab-k3s/-/blob/main/k3s/crowdsec/README.md"
